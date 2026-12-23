@@ -30,7 +30,7 @@ This lab introduces the concept of **agent-to-agent transfer**, where one AI Age
 
 In order to be able to complete this lab, you must:
 
-* [x] Have your **Airtable repositories** completed for the *Customer*, *Investment*, and *Positions* tables
+* [x] Have your **Airtable base** ready for this lab.
 * [x] Have completed [Lab 2 - Automating Debt Collection](lab2_debt_ai_agent.md)
 * [x] Have completed [Lab 3 - Human Escalation and RT Assist](lab3_human_ai_assist.md)
 
@@ -50,7 +50,7 @@ In this lab you will perform the following tasks:
 
 ---
 
-## Lab 4.1 Configure Alex to Transfer to the Investment Advisor
+## Lab 4.1 - Configure Alex to Transfer to the Investment Advisor
 
 Just as we configured a `fraud_transfer` action in Lab 3, we will now create an `investment_transfer` action that Alex will use when a customer expresses interest in their investment portfolio, stock purchases, or market inquiries.
 
@@ -58,59 +58,65 @@ Just as we configured a `fraud_transfer` action in Lab 3, we will now create an 
     1. From [Control Hub](https://admin.webex.com) navigate to **Contact Center** and under **Quick Links** click on the **Webex AI Agent** link. The Webex AI Agent studio will open in a new window.
     2. In the **AI Agent Studio**, select your *Finance Debt Collection Agent* (Alex)
     3. Click on **Actions**
-    4. Click on **Add Actions** and select **Transfer**
+    4. Click on **+ Add actions**, then select **Add new** → **Transfer**
     5. Fill in the **General information** of your action:
         - **Action name**: <copy>investment_transfer</copy>
-        - **Action description**: <copy>Action to transfer the call to the Investment Advisor AI Agent when the customer wants to discuss their investment portfolio, buy or sell stocks, or inquire about market data.</copy>
-    6. Select the **+New Input entity** option, fill out the entity details with this information:
+        - **Transfer condition**: <copy>Transfer the call to the Investment Advisor AI Agent when the customer wants to discuss their investment portfolio, buy or sell stocks, or inquire about market data.</copy>
+        - **Transfer visibility**: leave the **Announce transfer** toggle enabled (default), so Alex tells the customer that the call is being transferred.
+    6. Under **Information to share**, click **+ Add new entity** and fill out the entity details with this information:
 
-        | Entity Name | Type | Description | Example | Required |
-        | :----- | :--- | :--- | :--- | :--- |
-        | <copy>`customer_id`</copy> | `String` | <copy>`The customer ID retrieved during authentication`</copy> | <copy>`CUST-001`</copy> | `Yes` |
-        | <copy>`customer_email`</copy> | `String` | <copy>`The customer email address`</copy> | <copy>`jdoe@domain.com`</copy> | `Yes` |
-        | <copy>`investment_id`</copy> | `String` | <copy>`The customer investment account ID if available`</copy> | <copy>`INV-001`</copy> | `No` |
+        | Entity Name | Type | Value | Description | Example | Required |
+        | :----- | :--- | :--- | :--- | :--- | :--- |
+        | <copy>`customer_id`</copy> | `String` | | <copy>`The customer ID retrieved during authentication`</copy> | <copy>`CUST-001`</copy> | `Yes` |
+        | <copy>`customer_email`</copy> | `String` | | <copy>`The customer email address`</copy> | <copy>`jdoe@domain.com`</copy> | `Yes` |
+        | <copy>`investment_id`</copy> | `String` | | <copy>`The customer investment account ID if available`</copy> | <copy>`INV-001`</copy> | `No` |
 
     7. Click **Add**.
-    8. Go back to the **Profile** tab and add the following into the **Instructions**:
+    8. Go to the **Instructions** tab and add the following at the end of the existing instructions:
         ```text
         **Investment Transfer Logic:**
         If the customer wants to discuss investments, buy or sell stocks, check their portfolio, or inquire about market data, authenticate them and transfer to the Investment Advisor using the **[investment_transfer]** transfer action.
         ```
     9. Click **Save Changes** and **Publish**.
 
-    ???+ gif "Investment Transfer Action Setup"
-        <figure markdown>
-        ![Investment Transfer Action](./assets/lab4_investment_transfer_action.gif)
-        <figcaption>Configuring the investment transfer action in Alex</figcaption>
-        </figure>
+    ???+ vidcast "Investment Transfer Action Setup"
+        <video controls style="max-width:100%">
+        <source src="../assets/lab4_investment_transfer_action_new.mp4" type="video/mp4">
+        </video>
+        <p><a href="../assets/lab4_investment_transfer_action_new.mp4" target="_blank" rel="noopener">Open video in new tab</a></p>
+    
 
 ---
 
-## Lab 4.2 Create the Investment Advisor AI Agent
+## Lab 4.2 - Create the Investment Advisor AI Agent
 
 In this section, you will create a second autonomous AI Agent — the **Investment Advisor**. This agent specializes in investment portfolio management, stock market data, and order execution. Unlike Alex, whose actions are fulfilled by Webex Connect flows, the Investment Advisor's actions will be fulfilled by an external **MCP Server**.
 
 ???+ webex "Create the Investment Advisor"
 
-    1. From [Control Hub](https://admin.webex.com) navigate to **[Contact Center]** and under **Quick Links** click on the **Webex AI Agent** link.
-    2. Click on **[+ Create agent]**
-    3. Click on **[Start from scratch]** and then **[-> Next]**
-    4. Select the **[Autonomous]** option and fill in the **essential details**:
+    1. From [Control Hub](https://admin.webex.com) navigate to **Contact Center** and under **Quick Links** click on the **Webex AI Agent** link.
+    2. Click on **+ Create agent**.
+    3. Click on **Start from scratch** and, in the same page, select the **Autonomous** option.
+    4. Fill in the **essential details** as below:
 
         - **Agent Name**: <copy>`Investment Advisor Agent`</copy>
-        - **AI engine**: Select one of the available engines
-        - **Agent's goal**: Copy the below content
+        - **AI engine**: leave the default engine (*Webex AI Pro 2.0*) or select *Webex AI Pro-US 2.0*
 
-            <copy>`You are an Investment Advisor for Webex Financial Group. Your mission is to help customers manage their investment portfolio, provide stock market information, and execute buy or sell orders. You use real-time market data and the customer's portfolio to provide informed recommendations. Maintain a professional, knowledgeable, and helpful tone.`</copy>
-
-    5. Click the **[Create]** button.
-    2. From the AI Agent configuration page, fill in the **Welcome message**:
+    5. Click the **Create** button.
+    6. From the AI Agent configuration page, in the **Profile** tab, check that the **AI transparency** setting is enabled (default) and fill in the **Welcome message**:
         ```text
         Hello! I'm your Investment Advisor from Webex Financial Group. I can help you check your portfolio, look up stock prices, and place buy or sell orders. How can I assist you today?
         ```
 
-    3. Copy the below prompt in the **Instructions** field:
+    7. Click on **Save changes**.
+
+        ???+ tip "Wait time for the payment email"
+            As you did for Alex in Lab 2.1, open the **Conversation** tab and raise the **No-input timeout** to **30 seconds** (the default is 10 seconds). This prevents the Investment Advisor from prompting you too often while you go silent waiting for the payment email to arrive.
+
+    8. Open the **Instructions** tab and copy the below prompt in the **Instructions** field. The opening paragraph summarizes the mission of the agent:
         ```text
+        You are an Investment Advisor for Webex Financial Group. Your mission is to help customers manage their investment portfolio, provide stock market information, and execute buy or sell orders. You use real-time market data and the customer's portfolio to provide informed recommendations. Maintain a professional, knowledgeable, and helpful tone.
+
         1. Identity
         Role Definition: You are an Investment Advisor AI Agent for Webex Financial Group, specializing in portfolio management and stock trading.
         Tone: Professional, knowledgeable, and helpful. Provide clear explanations of market data and investment options.
@@ -156,79 +162,83 @@ In this section, you will create a second autonomous AI Agent — the **Investme
         The Airtable Base ID and API Key will be provided as configuration. Use them when calling portfolio and order tools.
         ```
 
-    4. Click on **[Save changes]**
+    9. Click on **Save changes**.
 
     ???+ tip "Investment Advisor vs. Alex"
         Notice the key difference: Alex is focused on **debt recovery** with strict security protocols and authentication flows. The Investment Advisor assumes the customer has **already been authenticated** by Alex and focuses purely on investment operations. This separation of concerns is a core principle of multi-agent architecture.
 
-    ???+ gif "Create Investment Advisor"
-        <figure markdown>
-        ![Create Investment Advisor](./assets/lab4_create_investment_advisor.gif)
-        </figure>
+    ???+ vidcast "Create Investment Advisor"
+        <video controls style="max-width:100%">
+        <source src="../assets/lab4_create_investment_advisor_new.mp4" type="video/mp4">
+        </video>
+        <p><a href="../assets/lab4_create_investment_advisor_new.mp4" target="_blank" rel="noopener">Open video in new tab</a></p>
 
 ---
 
-## Lab 4.3 Register the MCP Server as an Agentic App
+## Lab 4.3 - Register the MCP Server as an Agentic App
 
 ???+ Important
-    For sections 4.3 and 4.4, you must use a **Customer Administrator** account rather than a Partner account. Partner accounts do not have the permissions required to access the **Agentic Apps** configuration in Control Hub, which is the only way to authorize and enable specific MCP tools for your AI Agent.
+    For sections 4.3 and 4.4, you must use a **Customer Administrator** account rather than a Partner account. Partner accounts do not have the permissions required to access the **Agentic Apps** configuration in Control Hub, which is the only way to authorize and enable specific MCP tools for your AI Agent. If you are using the admin user provided for the Bootcamp, you already meet this requirement.
 
 The Investment Advisor's tools are hosted on an external MCP Server. To connect the AI Agent to this server, you must first register it as an **Agentic App** in the Webex Developer Portal.
 
 ???+ info "What is an Agentic App?"
     An Agentic App is a registered external service that exposes capabilities (tools, resources, or prompts) via the MCP protocol. By registering the MCP Server as an Agentic App, you allow Webex AI Agents to discover and call the tools it exposes, with authentication and governance managed centrally.
 
+???+ info "Working in a shared environment"
+    If you are working in a shared environment, add the prefix you were assigned at the beginning of the name of your Agentic App, and use that name wherever the lab refers to your app. Each attendee registers and provisions their own app, so you only change your own app settings.
+
 ???+ webex "Register the Agentic App in the Developer Portal"
 
     1. Navigate to the [Webex Developer Portal](https://developer.webex.com).
     2. Log in with your Webex credentials.
-    3. From the Home page, click on **Start Building Apps**.
-    4. Then click **Create an Agentic App**. 
-    5. Fill in the app details:
+    3. From the Home page, click on **Start building**, then, under **What would you like to configure?**, select **Model Context Protocol (MCP) Agentic App** and click **Onboard MCP**.
+    4. Fill in the app details:
         - **Agentic App Module**: **MCP**
-        - **Transport Type**: **Stremeable HTTP**
-        - **Agentic App Name**: <copy>`Finance_MCP_[PARTNER_NAME]`</copy> Replace the PARTNER_NAME placeholder in the name. 
-        - **Description**: <copy>`MCP Server providing stock market data, portfolio management, and order execution tools for the Webex Financial Group Investment Advisor.`</copy>
-        - **Agentic App Icon**: Select any icon or upload your own icon. 
         - **Agentic App URL**: <copy>`https://mcp.cx-tme.com/investment/mcp`</copy>
+        - **Transport Type**: **Streamable HTTP**
+        - **Agentic App Name**: <copy>`Finance_MCP_[PARTNER_NAME]`</copy> Replace the PARTNER_NAME placeholder with your own name or company name. If you are working in a shared environment, start the name with the prefix you were assigned instead, for example <copy>`<yourPrefix>Finance_MCP`</copy>. Every attendee registers their own Agentic App, so remember the exact name, you will need it in Lab 4.4.
+        - **App Hub Description**: <copy>`MCP Server providing stock market data, portfolio management, and order execution tools for the Webex Financial Group Investment Advisor.`</copy>
+        - **Agentic App Icon**: Select any icon or upload your own icon. 
         - **Agentic App auth type**: **API Key**
 
         ???+ warning "API Key Security"
             This API key is shared across all bootcamp participants for lab purposes only. In a production environment, each application would have its own unique API key. Never share API keys in public repositories or documentation.
 
-    8. Click **Add Agentic App**.
+    5. Click **Add Agentic App**.
 
     ???+ info "What happens during registration?"
         When you register the Agentic App, you can either keep the app for only use within your Webex tenant or submit it to the App Hub for other customers to find it within Control Hub. 
 
-    ???+ gif "Register Agentic App"
-        <figure markdown>
-        ![Register Agentic App](./assets/lab4_register_agentic_app.gif)
-        <figcaption>Registering the MCP Server in the Webex Developer Portal</figcaption>
-        </figure>
+    ???+ vidcast "Create Investment Advisor"
+        <video controls style="max-width:100%">
+        <source src="../assets/lab4_register_agentic_app_new.mp4" type="video/mp4">
+        </video>
+        <p><a href="../assets/lab4_register_agentic_app_new.mp4" target="_blank" rel="noopener">Open video in new tab</a></p>
 
 ---
 
-## Lab 4.4 Provision the Agentic App in Control Hub
+## Lab 4.4 - Provision the Agentic App in Control Hub
 
 ???+ Important
-    For sections 4.3 and 4.4, you must use a **Customer Administrator** account rather than a Partner account. Partner accounts do not have the permissions required to access the **Agentic Apps** configuration in Control Hub, which is the only way to authorize and enable specific MCP tools for your AI Agent.
+    For sections 4.3 and 4.4, you must use a **Customer Administrator** account rather than a Partner account. Partner accounts do not have the permissions required to access the **Agentic Apps** configuration in Control Hub, which is the only way to authorize and enable specific MCP tools for your AI Agent. If you are using the admin user provided for the Bootcamp, you already meet this requirement.
 
 After registering the app in the Developer Portal, you need to provision it in **Control Hub** to control access and configure authentication for your organization.
 
 ???+ webex "Provision the Agentic App"
 
     1. From [Control Hub](https://admin.webex.com), navigate to **Apps** > **Agentic Apps**.
-    2. You should see the **Webex Finance MCP Server** app in the list. Click on it.
-    3. In the **General** tab:
-        - Set the app to **Allowed** for your organization and click **Save**. 
-
-    4. In the **Authentication** tab:
+    2. You should see your Agentic App (the name you gave it in Lab 4.3) in the list. Click on it.
+    3. In the **Authentication** tab:
         - The authentication method should already be set to **API Key** based on your Developer Portal configuration.
         - Enter the API Key and click **Save**:
 
             <copy>`wxai_mcp_4c8232360c9d9e159b9018d9140ebbace155afa746703b3bd66261216a73ddad`</copy>
 
+    4. In the **General** tab:
+        - Under **User access**, select **Allowed for all users** and click **Save**. 
+
+    
     5. In the **Tools** tab:
         - You should see the five tools exposed by the MCP Server:
 
@@ -238,7 +248,7 @@ After registering the app in the Developer Portal, you need to provision it in *
             | `get_portfolio` | Retrieves investment positions for a given investment account |
             | `initiate_order` | Initiates a stock order and sends a payment link via email |
             | `confirm_order` | Confirms payment and writes the position to the portfolio |
-            | `get_investment_account` | Checks the Investment ID using the Customer ID
+            | `get_investment_account` | Checks the Investment ID using the Customer ID |
 
         - **Enable** all five tools and click **Save**.
         - Optionally, toggle **Allow signature change** for each tool if you anticipate the MCP Server tools may be updated during the bootcamp.
@@ -246,11 +256,11 @@ After registering the app in the Developer Portal, you need to provision it in *
         ???+ tip "Tool Governance"
             The Tools tab in Control Hub is where administrators can control which MCP tools are available to Webex AI Agents in the organization. This is a key governance feature — even if the MCP Server exposes 20 tools, the administrator can choose to enable only the ones relevant to the business use case.
 
-    ???+ gif "Provision Agentic App in Control Hub"
-        <figure markdown>
-        ![Provision Agentic App](./assets/lab4_provision_agentic_app.gif)
-        <figcaption>Configuring the Agentic App in Control Hub</figcaption>
-        </figure>
+    ???+ vidcast "Provision the Agentic App"
+        <video controls style="max-width:100%">
+        <source src="../assets/lab4_provision_agentic_app_new.mp4" type="video/mp4">
+        </video>
+        <p><a href="../assets/lab4_provision_agentic_app_new.mp4" target="_blank" rel="noopener">Open video in new tab</a></p>
 
 ---
 
@@ -409,7 +419,7 @@ For the tools to work correctly, your **Positions** table must have the followin
 ???+ warning "Field Name Accuracy"
     The MCP Server uses these exact field names when reading and writing to Airtable. If your field names do not match (e.g., `Stock Ticker` instead of `Stock_Ticker`), the tools will fail. Double-check your Airtable column names before testing.
 
-## Lab 4.5 Connect the MCP Tools to the Investment Advisor
+## Lab 4.5 - Connect the MCP Tools to the Investment Advisor
 
 Now that the Agentic App is provisioned, you need to connect the MCP tools to your Investment Advisor AI Agent as actions.
 
@@ -417,16 +427,20 @@ Now that the Agentic App is provisioned, you need to connect the MCP tools to yo
 
     1. In the **AI Agent Studio**, select your *Investment Advisor Agent*.
     2. Select the **Actions** tab.
-    3. Click on **+Add Actions** and use the **Select Available* option.
+    3. Click on **+ Add actions** and, under **Browse actions**, use the **Select available** option.
 
         ???+ info "MCP Action Type"
             Unlike Lab 2 where you selected **Fulfillment** (backed by Webex Connect flows), here you are going to select available tools. This tells the AI Agent that the action is fulfilled by an external MCP Server rather than a Webex Connect flow.
 
     5. You should see the five available tools. Select **get_stock_price** and click **Add**.
+    
+        ???+ Warning "Select your Agentic App"
+            When adding the actions, make sure you select the ones that correspond to your Agentic App. Check the **From** information below the action name and verify it is your own Agentic App. 
+            
     6. Review the action configuration:
         - **Action name**: `get_stock_price`
         - The input schema (the `ticker` parameter) is automatically populated from the MCP Server's tool definition.
-    7. Repeat the process for the remaining three tools:
+    7. Repeat the process for the remaining four tools:
         - Select **get_portfolio** and click **Add**.
         - Select **initiate_order** and click **Add**.
         - Select **confirm_order** and click **Add**.
@@ -435,7 +449,7 @@ Now that the Agentic App is provisioned, you need to connect the MCP tools to yo
     8. You should now see all five MCP actions in the **Actions** panel of your AI Agent.
 
     ???+ warning "Airtable Credentials"
-        The `get_portfolio`, `initiate_order`, and `confirm_order` tools require your Airtable Base ID and API Key as input parameters. You need to instruct the AI Agent to use these values when calling these tools. Go back to the **Profile** tab and add the following to the **Instructions**:
+        The `get_portfolio`, `initiate_order`, and `confirm_order` tools require your Airtable Base ID and API Key as input parameters. You need to instruct the AI Agent to use these values when calling these tools. Go to the **Instructions** tab and add the following at the end of the existing instructions:
 
         ```text
         **Airtable Configuration:**
@@ -444,7 +458,7 @@ Now that the Agentic App is provisioned, you need to connect the MCP tools to yo
         - airtable_api_key: YOUR_API_KEY
         ```
 
-        Replace `YOUR_BASE_ID` and `YOUR_API_KEY` with your actual Airtable credentials.
+        Replace `YOUR_BASE_ID` and `YOUR_API_KEY` with your actual Airtable credentials. If you are using the provided **Webex Bank** Airtable base, copy the **Base ID** and the **personal access token** from your [Lab Prework](lab-prework.md) results page.
 
         ???+ tip "Why pass credentials in the instructions?"
             In a production environment, credentials would be managed via secure environment variables or a secrets manager. For this bootcamp, embedding them in the instructions is the simplest approach that allows each partner to use their own Airtable base without modifying the shared MCP Server.
@@ -459,7 +473,7 @@ Now that the Agentic App is provisioned, you need to connect the MCP tools to yo
 
 ---
 
-## Lab 4.6 Update the Call Flow for Agent-to-Agent Transfer
+## Lab 4.6 - Update the Call Flow for Agent-to-Agent Transfer
 
 In Lab 3, you modified the flow to handle the `fraud_transfer` by routing to a human queue. Now you will add a third path in the **Case** node to handle the `investment_transfer` by routing to the Investment Advisor AI Agent.
 
@@ -467,8 +481,8 @@ In Lab 3, you modified the flow to handle the `fraud_transfer` by routing to a h
 
     1. Go to **Control Hub** -> **Contact Center** -> **Flows**
     2. Open your flow **AI_Agent_DebtCollection** and go into **Edit** mode. 
-    3. First, we need to create the flow variables that will hold the context from Alex. Click on the **Global Flow Properties** panel (the gear icon in the top-right of the flow editor).
-    4. Under **Custom Flow Variables**, click the option **Create flow variable** and create the following variables:
+    3. First, we need to create the flow variables that will hold the context from Alex. Open the **Global Flow Properties** panel (the gear icon in the toolbar at the bottom of the canvas).
+    4. Under **Variable definition** → **Configuration** → **Flow variables**, click the option **+ Create flow variable** and create the following variables:
 
         | Variable Name | Type | Default Value |
         | :--- | :--- | :--- |
@@ -478,14 +492,14 @@ In Lab 3, you modified the flow to handle the `fraud_transfer` by routing to a h
 
     3. Locate the **Case** node named `Transfer_Check`.
     4. Add a new case:
-        - **Case 3** = <copy>`investment_transfer`</copy>
+        - **Case 2** = <copy>`investment_transfer`</copy>
 
     5. Drag and drop a new **Parse** node onto the canvas.
     6. Connect the *investment_transfer* path of the **Case** node to the new **Parse** node.
     7. Click the **Parse** node and rename it to <copy>`Investment_Context`</copy>.
     8. In the Description, add: <copy>`Extracts investment transfer context from AI Agent metadata`</copy>
-    9. Map the variables from the Virtual Agent MetaData:
-        * **Input Variable** = `DebtCollection_Agent.MetaData`
+    9. Map the variables from the Virtual Agent MetaData (click **[+Add parsed variable]**):
+        * **Input Variable** = `DebtCollectionAgent.MetaData`
         * **Content Type** = `JSON`
 
         | Output Variable | Path Expression |
@@ -518,8 +532,8 @@ In Lab 3, you modified the flow to handle the `fraud_transfer` by routing to a h
                 The variables on the right (`{{customer_id}}`, `{{customer_email}}`, `{{investment_id}}`) must match the flow variable names you defined in the **Parse** node. These are the variables that the Investment Advisor will receive as context from Alex.
 
     13. Connect the *Handled* outlet of the **Virtual Agent V2** node to the **End Flow** node.
-    14. Connect the *Escalated* outlet to the **Generic_Queue** node (as a fallback if the Investment Advisor needs to escalate to a human).
-    15. Connect the *Errored* outlet to the existing error **Play Message** node.
+    14. Connect the *Escalated* outlet to the **Generic_Queue** node (as a fallback if the Investment Advisor needs to escalate to a human). This is the queue you selected in Lab 3.
+    15. Connect the *Errored* outlet to the existing **Error Message** node.
     16. Click **Validate**, then **Save and Publish** the flow.
 
     ???+ gif "Update Flow for Investment Transfer"
@@ -530,7 +544,7 @@ In Lab 3, you modified the flow to handle the `fraud_transfer` by routing to a h
 
 ---
 
-## Lab 4.7 Test the Complete Scenario :test_tube:
+## Lab 4.7 - Test the Complete Scenario :test_tube:
 
 You can now test the full multi-agent flow from debt collection through investment advisory.
 
@@ -541,12 +555,13 @@ You can now test the full multi-agent flow from debt collection through investme
     * [x] The **Investment Advisor** has been published with the five MCP actions (Lab 4.2 & 4.5).
     * [x] The **Agentic App** is registered and provisioned with all tools enabled (Lab 4.3 & 4.4).
     * [x] The **flow** has been published with the investment transfer path (Lab 4.6).
-    * [x] Your **Airtable** has the Investment and Positions tables populated with test data.
+    * [x] Your **Airtable** base is ready and has test data for your test customer.
     * [x] The **MCP Server** is running at `https://mcp.cx-tme.com/investment/mcp`.
+    * [x] The payment service may take 30-60 seconds to answer the first request after a period of inactivity (see Troubleshooting). If the first payment request fails, wait a minute and try again.
 
 ???+ webex "Execute the Test"
 
-    1. **Initiate the Call**: Trigger an outbound call via the Campaign Manager or call directly into your entry point.
+    1. **Initiate the Call**: Trigger an outbound call via the Campaign Manager or call directly into your inbound entry point (see the [inbound test setup in Lab 3](lab3_human_ai_assist.md#inboundoutbound-detection-for-faster-testing)).
     2. **Authenticate with Alex**: Complete the name verification and PIN authentication.
     3. **Trigger the Investment Transfer**: After authentication, say something like:
 
@@ -587,6 +602,9 @@ You can now test the full multi-agent flow from debt collection through investme
         - The advisor should call `confirm_order` to verify and finalize the order.
         - You should see a new position added to your Airtable Positions table.
 
+        ???+ tip "Check your data in the shared Airtable base"
+            If you are using the shared **Webex Bank** Airtable base, you can verify the changes made by the AI Agent by going back to the [Lab Prework](lab-prework.md) page and refreshing your test customer record. Your investment account and positions will show the updated data.
+
 ???+ webex "Validation Checklist"
 
     | Step | Expected Result | Status |
@@ -621,9 +639,7 @@ You can now test the full multi-agent flow from debt collection through investme
     6. **Webhook not configured**: If the MCP Server's `WEBHOOK_URL` environment variable is not set, the payment link will still be created (and returned in the tool response) but the email will not be sent. In this case, the AI Agent should still be able to relay the payment URL verbally or via chat.
 
     ???+ tip "Use Digital Preview Instead of Voice for Testing"
-        When testing the payment flow, it is recommended to use the **AI Agent Preview (Digital)** option instead of voice. When using the voice channel, the AI Agent will prompt you every ~15 seconds with "Are you still there?" while you are waiting to receive and complete the payment email. The digital preview allows you to take your time completing the payment without being interrupted.
-
-    <!-- Add screenshot of AI Agent Preview digital option here -->
+        When testing the payment flow, it is recommended to use the **AI Agent Preview (Digital)** option instead of voice. When using the voice channel, the AI Agent will prompt you with "Are you still there?" while you are waiting to receive and complete the payment email, once the **No-input timeout** expires (10 seconds by default, 30 seconds if you followed the recommendation in Lab 2.1 and in this lab). The digital preview allows you to take your time completing the payment without being interrupted.
 
 ???+ bug "Airtable Field and Table Name Errors"
 
@@ -638,11 +654,13 @@ You can now test the full multi-agent flow from debt collection through investme
     | `404` (Not Found) | Any tool fails | A table or field referenced by the MCP Server does not exist in your Airtable base. |
     | `422` (Unprocessable Entity) | `confirm_order` fails on write | Field names in your **Positions** table don't match what the MCP Server expects (e.g., `Stock Ticker` instead of `Stock_Ticker`). |
 
+    ???+ info "Using the provided Webex Bank base"
+        If you are using the provided **Webex Bank** Airtable base, the tables and field names are already correct, and you must not edit them. Check the Base ID and token you put in the agent instructions, and refresh your test customer record in the [Lab Prework](lab-prework.md) page to see the current data.
+
     **How to verify your Airtable setup:**
 
-    Run through the [Pre-Lab Check: Verifying Airtable Field Name Integrity](https://cx-partner.github.io/bootcamp2026/labs/pre_req_airtable/#pre-lab-check-verifying-airtable-field-name-integrity) to confirm your table names, field names, and field values are correct before troubleshooting further.
+    Run through the [Pre-Lab Check: Verifying Airtable Field Name Integrity](pre_req_airtable.md#pre-lab-check-verifying-airtable-field-name-integrity) to confirm your table names, field names, and field values are correct before troubleshooting further.
 
-    <!-- Add screenshot showing correct Airtable table/field names here -->
 
     ???+ tip "Quick Validation"
         You can also test your Airtable setup independently by using the Airtable API directly in a browser or tool like Postman:
@@ -650,18 +668,17 @@ You can now test the full multi-agent flow from debt collection through investme
         GET https://api.airtable.com/v0/YOUR_BASE_ID/Investment
         Authorization: Bearer YOUR_API_KEY
         ```
-        If this returns your records successfully, the table name and API key are correct. If you get a `403` or `404`, revisit the [Airtable Field Name Integrity check](https://cx-partner.github.io/bootcamp2026/labs/pre_req_airtable/#pre-lab-check-verifying-airtable-field-name-integrity).
+        If this returns your records successfully, the table name and API key are correct. If you get a `403` or `404`, revisit the [Airtable Field Name Integrity check](pre_req_airtable.md#pre-lab-check-verifying-airtable-field-name-integrity).
 
 ???+ bug "Airtable Write Failures"
 
     If `confirm_order` fails when trying to write a new position or update an existing one:
 
     1. **Verify Airtable credentials**: Confirm that the `airtable_base_id` and `airtable_api_key` in your AI Agent instructions are correct and have write permissions.
-    2. **Check field names and table names**: Run through the [Pre-Lab Check: Verifying Airtable Field Name Integrity](https://cx-partner.github.io/bootcamp2026/labs/pre_req_airtable/#pre-lab-check-verifying-airtable-field-name-integrity) to validate your Airtable structure.
+    2. **Check field names and table names**: Run through the [Pre-Lab Check: Verifying Airtable Field Name Integrity](pre_req_airtable.md#pre-lab-check-verifying-airtable-field-name-integrity) to validate your Airtable structure.
     3. **Check linked record format**: The `Investment_Acct` field in the Positions table must be a **Link to another record** type pointing to the Investment table. If it's a plain text field, writes will fail with a 422 error.
     4. **Check API key permissions**: Ensure your Airtable Personal Access Token has `data.records:read` and `data.records:write` scopes for the correct base.
 
-    <!-- Add screenshot showing Airtable API key permissions configuration here -->
 
 ???+ bug "Customer Administrator Account Required"
 
@@ -684,7 +701,6 @@ You can now test the full multi-agent flow from debt collection through investme
     ???+ warning "Action Required"
         If you are logged in with a Partner account, log out and log back in with your **Customer Administrator** credentials before proceeding with Labs 4.3 and 4.4. You can switch back to the Partner account for other lab sections.
 
-    <!-- Add screenshot showing the difference between Partner and Customer Admin view in Control Hub here -->
 
 ???+ bug "MCP Server API Reference"
 
@@ -894,4 +910,4 @@ You can now test the full multi-agent flow from debt collection through investme
         curl "https://novapay-moeh.onrender.com/api/session-status?sessionId=YOUR_SESSION_ID"
         ```
 
-        If Airtable returns a `403` or `404`, revisit the [Airtable Field Name Integrity check](https://cx-partner.github.io/bootcamp2026/labs/pre_req_airtable/#pre-lab-check-verifying-airtable-field-name-integrity). If NovaPay returns a timeout or 503, wait 30-60 seconds for the service to wake up (Render free tier cold start) and retry.
+        If Airtable returns a `403` or `404`, revisit the [Airtable Field Name Integrity check](pre_req_airtable.md#pre-lab-check-verifying-airtable-field-name-integrity). If NovaPay returns a timeout or 503, wait 30-60 seconds for the service to wake up (Render free tier cold start) and retry.

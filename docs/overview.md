@@ -38,12 +38,12 @@ You will work within your own WxCC tenant (Gold Tenant or NFR demo/lab) to deplo
     Implement intelligent escalation to a Human Fraud Specialist, including full context transfer via VA Summary, Real-time agent guidance with RT Assist and automated wrap-up and backend actions.
 
 - Lab 4 - *Cross-Skill and Multi-Agent Orchestration* 
-    Desing a multi-agent architecture where a Debt Collection AI Agent hands off to an Investment Advisor AI Agent, using Agent transfer capabilities, and automate scheduled appointments with a human advisor.
+    Design a multi-agent architecture where a Debt Collection AI Agent hands off to an Investment Advisor AI Agent, using Agent transfer capabilities, and automate scheduled appointments with a human advisor.
  
 ---
 ## Learning Objectives
 
-By participating in this bootcamp, you will::
+By participating in this bootcamp, you will:
 
 - [x] Understand Proactive Engagement and learn how to design outbound, event-driven customer journeys using Webex Contact Center
 - [x] Master AI Capabilities in Webex Contact Center and gain hands-on experience with autonomous AI Agents, AI Assistant and RT Assist, Multi-agent orchestration and Campaign Manager
@@ -58,11 +58,11 @@ To ensure a smooth experience during the bootcamp, the following must be pre-con
     A digital channel must be enabled to allow the AI Agent to send payment links. Recommended: Email channel via Webex Connect
 
 2. Airtable Base (Customer Data Repository)
-    You must configure an Airtable Base that will act as the Customer Debt Database, including Customers table, Transactions table and Investments table. 
+    You must configure an Airtable Base that will act as the Customer Debt Database, including the Customers, Transactions and Investment tables, among others. 
 
     This database will be used by AI Agents for customer authentication, debt retrieval, transaction validation and investment advisory scenarios
 
-Additionally, you will leverage the **NovaPay mock-payment service** built for the purpose of this Bootcamp. The NovaPay service provides a mockpayment frontend web site that mimics a typical payment user interface and a web service that exposes an API to create payment sessions, accept payments and check the payment status. Should you want to replicate the Novapay services for your demos, the [Extra Lab](lab_novapay.md) in this Bootcamp provides you a **step-by-step guide** to do so.
+Additionally, you will leverage the **NovaPay mock-payment service** built for the purpose of this Bootcamp. The NovaPay service provides a mock payment frontend website that mimics a typical payment user interface and a web service that exposes an API to create payment sessions, accept payments and check the payment status. Should you want to replicate the Novapay services for your demos, the [Extra Lab](lab_novapay.md) in this Bootcamp provides you a **step-by-step guide** to do so.
 
 Detailed setup instructions are provided in the [Pre-requisites](pre_req_wxcc.md) section of the lab guides.
 

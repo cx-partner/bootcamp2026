@@ -6,7 +6,7 @@ For the purposes of this Bootcamp, we are using Email to trigger proactive custo
 
 Partners with SMS-enabled tenants may choose to utilize that channel at their discretion. In such cases, the email nodes within the flows should be replaced with their equivalent SMS counterparts to maintain the same logic.
 
-Should you do not have an email channel enabled in your tenant, or prefer to setup a new one for the Bootcamp, this guide provide the necessary steps to configuring an Email Asset using Gmail as the provider. For a comprehensive overview of the configuration process, please refer to the [Product Guide](https://help.webexconnect.io/docs/wxcc-email-asset-creation). 
+Should you not have an email channel enabled in your tenant, or prefer to setup a new one for the Bootcamp, this guide provides the necessary steps to configuring an Email Asset using Gmail as the provider. For a comprehensive overview of the configuration process, please refer to the [Product Guide](https://help.webexconnect.io/docs/wxcc-email-asset-creation). 
 
 The implementation consists of the following steps: 
 
@@ -66,7 +66,7 @@ To integrate Gmail with Webex Connect, you must configure an OAuth 2.0 Client ID
 
 			- Click on **[+Create credentials]**
 			- Select **OAuth client ID**
-			- Select *Web Application* in the **Aplication type** drop down menu
+			- Select *Web Application* in the **Application type** drop down menu
 			- Set a name for the client: *WxConnect*
 			- Under **Authorized JavaScript origins**, add your Webex Connect URI. It takes the following form: 
 			
@@ -96,9 +96,9 @@ Now that your Google Cloud credentials are ready, the third step is to register 
 		![Consent configuration](./assets/email%20asset%20create.png)
 		</figure>
 	
-	- From the left navigation pannel in your Webex Connect portal, click **Assets** and then click **Apps**.
+	- From the left navigation panel in your Webex Connect portal, click **Assets** and then click **Apps**.
 	- In the next page, click **[Configure New App]** and select **Email**
-	- Give an name to the asset: `wxccpartnergmail`	
+	- Give a name to the asset: `wxccpartnergmail`	
 	- Populate the Email ID with your Gmail: `wxccpartner@gmail.com`
 	- Note the prepopulated **Forwarding Address**. You will need this to set the forwarding rule in your gmail account.	
 	- In the **Authentication Type** select *OAuth 2.0* 
@@ -134,7 +134,7 @@ The final step in this lab is to establish a Gmail Forwarding Rule, which ensure
 
 ???+ webex "Create the email flow in Webex Connect"
 	
-	Let´s first create our email flow in Webex Connect.
+	Let's first create our email flow in Webex Connect.
 	
 	???+ GIF inline end "Webex Connect Email flow"
 		<figure markdown>
@@ -170,7 +170,7 @@ The final step in this lab is to establish a Gmail Forwarding Rule, which ensure
 
 ???+ webex "Set the forwarding rule in Gmail"
 
-	Let´s now configure the rule in Gmail to forward the emails to WxConnect.
+	Let's now configure the rule in Gmail to forward the emails to WxConnect.
 
 	- Navigate back to the email channel app asset configuration screen in WxConnect and copy the value of the **Forwarding Address**.
 	- go to your gmail account and on the **email Settings** select **Forwarding and POP/IMAP**
@@ -178,7 +178,7 @@ The final step in this lab is to establish a Gmail Forwarding Rule, which ensure
 		- Click on **[Add a forwarding address]** and enter the *Forwarding address* from your email asset. 
 		- Click **[Next]**
 		- Enter your credentials in the next login page
-		- In the next dialgue, click **[Proceed]**
+		- In the next dialogue, click **[Proceed]**
 		- You will see the following message: 
 
 			`A confirmation link has been sent to 4475e4a8dxxxxxx8a108d26d8beeea04@mail-us.imiconnect.io to verify permission.`
@@ -194,9 +194,9 @@ The final step in this lab is to establish a Gmail Forwarding Rule, which ensure
 
 
 	- Go back to your *Email Echo* flow in WxConnect. 
-	- click on the *s*mall bug icon* in the right panel of the flow editor
+	- click on the *small bug icon* in the right panel of the flow editor
 	- A **Transaction Logs** panel will pop up at the bottom of the canvas 
-	- You should have a transaction that corresponds to the incoming verification email. Refresh the information if You do not see it. It may take few secods to appear. 
+	- You should have a transaction that corresponds to the incoming verification email. Refresh the information if you do not see it. It may take a few seconds to appear. 
 	- Click on the transaction
 	- Click on the **DECRYPT LOGS** option in the top right of the transactions panel
 	- Click on the first node in the transaction log and in the  *Details** panel on the right, locate the verification URL in the message body. It follows the text: *please click the link below to confirm the request:*. 

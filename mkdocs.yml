@@ -48,6 +48,7 @@ extra_javascript:
   - template_assets/js/newLoad.js
   - template_assets/js/setInfo.js
   - javascripts/extra.js 
+  - javascripts/site-utils.js
 plugins:
   - search
   
@@ -116,6 +117,7 @@ nav:
       - pre_req_email_channel.md
     - Auxiliary Applications: 
       - pre_req_airtable.md
+  - Lab Prework: lab-prework.md
   - Labs:
     - Lab 1:
       - Proactive Outbound Reach: lab1_campaign_manager.md
