@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Prework</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --border: #dde3e8;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --primary: #0b5fff;
+    --primary-dark: #0847c4;
+    --error-bg: #fdecec;
+    --error-text: #a01818;
+    --success-bg: #e9f8ee;
+    --success-text: #146c2e;
+    --surface-alt: #f0f2f5;
+    --surface-alt-2: #f8f9fb;
+    --confirm-bg: #fff7e6;
+    --confirm-border: #f3d99b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  body.dark {
+    --bg: #16171a;
+    --card: #202124;
+    --border: #3a3b3e;
+    --text: #e8eaed;
+    --muted: #9aa0a6;
+    --primary: #5b8def;
+    --primary-dark: #4472cc;
+    --error-bg: #3a2020;
+    --error-text: #ff8a8a;
+    --success-bg: #1f3324;
+    --success-text: #7be495;
+    --surface-alt: #26272a;
+    --surface-alt-2: #202124;
+    --confirm-bg: #3a3320;
+    --confirm-border: #6b5b2a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px 64px; }
+  .wrap { max-width: min(720px, 94vw); margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); margin: 0 0 20px; font-size: 0.92rem; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 28px 32px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+
+  label { display: block; font-size: 0.82rem; font-weight: 600; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 0.95rem; font-family: inherit; background: var(--card); color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: 0; }
+  .hint { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+  textarea { resize: vertical; min-height: 60px; }
+  a { color: var(--primary); }
+  a:hover { color: var(--primary-dark); }
+  body.dark input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin: 14px 0 0; }
+  legend { font-size: 0.82rem; font-weight: 600; padding: 0 6px; }
+  .radio-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+  .radio-row input { width: auto; }
+  .radio-row label { margin: 0; font-weight: 400; }
+
+  button.primary {
+    margin-top: 20px; width: 100%; padding: 12px; border: none; border-radius: 8px;
+    background: var(--primary); color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+  }
+  button.primary:hover { background: var(--primary-dark); }
+  button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  button.secondary {
+    margin-top: 10px; width: 100%; padding: 10px; border: none; border-radius: 8px;
+    background: var(--primary); color: #fff; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  }
+  button.secondary:hover { background: var(--primary-dark); }
+
+  .banner { padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 14px; display: none; }
+  .banner.error { background: var(--error-bg); color: var(--error-text); }
+  .banner.success { background: var(--success-bg); color: var(--success-text); }
+  .banner.info { background: var(--confirm-bg, rgba(0,120,200,0.10)); color: inherit; border: 1px solid var(--border); }
+  .banner.show { display: block; }
+
+  .result-grid { display: grid; gap: 12px; margin: 8px 0 20px; }
+  .result-row {
+    padding: 12px 14px; background: var(--surface-alt-2); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .result-row .k { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; }
+  .result-row .v { font-size: 1rem; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .result-row .v2 { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+  .result-row-head { display: flex; justify-content: space-between; align-items: center; }
+  .copy-btn {
+    font-size: 0.72rem; padding: 3px 10px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--card); color: var(--muted); cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--primary); border-color: var(--primary); }
+
+  .pod-badge {
+    display: inline-block; padding: 6px 16px; background: var(--primary); color: #fff;
+    border-radius: 999px; font-size: 1.3rem; font-weight: 800; font-family: ui-monospace, monospace;
+  }
+
+  .section-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.03em; margin: 22px 0 8px; }
+  .section-title:first-child { margin-top: 0; }
+
+  .txn-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem;
+  }
+  .txn-row:last-child { border-bottom: none; }
+  .txn-date { color: var(--muted); min-width: 84px; }
+  .txn-vendor { flex: 1; }
+  .txn-amount { font-weight: 700; }
+
+  .confirm-box {
+    margin-top: 18px; padding: 14px; background: var(--confirm-bg); border: 1px solid var(--confirm-border); border-radius: 8px;
+  }
+
+  .wrap.wide { max-width: min(1120px, 96vw); }
+  .results-cols { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: start; }
+  .wrap.wide .results-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); 
+    align-items: stretch; }
+  #airtableAccess { margin-top: 24px; }
+  .wrap.wide .results-cols > div { padding: 0 0 4px; }
+  .wrap.wide #podResults { padding-right: 28px; border-right: 1px solid var(--border); }
+  .col-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 8px; }
+  .col-head .section-title { margin: 0; }
+  button.refresh-btn {
+    font-size: 0.78rem; font-weight: 600; padding: 6px 14px; border: 1px solid var(--primary); border-radius: 999px;
+    background: transparent; color: var(--primary); cursor: pointer; white-space: nowrap;
+  }
+  button.refresh-btn:hover { background: var(--primary); color: #fff; }
+  button.refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  #customerSummaryGrid, #investmentSummaryGrid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  #customerSummaryGrid .result-row:nth-child(5), #customerSummaryGrid .result-row:nth-child(6) { grid-column: 1 / -1; }
+  .wrap.wide .col-head { min-height: 30px; }
+  #panelResults .confirm-box { margin: 0 0 22px; }
+  @media (max-width: 860px) {
+    #customerSummaryGrid, #investmentSummaryGrid { grid-template-columns: 1fr; }
+    .wrap.wide .results-cols { grid-template-columns: 1fr; }
+    .wrap.wide #podResults { padding-right: 0; border-right: none; }
+  }
+  .step-list { padding-left: 22px; margin: 16px 0; }
+  .step-list li { margin: 16px 0; line-height: 1.55; }
+  #panelIntro p { line-height: 1.6; margin: 14px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lab Prework</h1>
+  <p class="subtitle">Set up your test customer record (and a lab, if you need one) before the hands-on labs begin.</p>
+
+  <div class="card">
+    <!-- LOADING (shown briefly while we check for prior progress) -->
+    <div id="panelLoading">
+      <p class="hint">Checking your progress…</p>
+    </div>
+
+    <!-- STEP 1: CHOOSE YOUR LAB -->
+    <div id="panelIntro" style="display:none;">
+      <div class="banner" id="startBanner"></div>
+      <p>Before the labs you need a test banking customer that the AI Agent will look up during the exercises. Two quick steps:</p>
+      <ol class="step-list">
+        <li><strong>Choose your lab.</strong> Use your own Webex Contact Center lab, or borrow a Cisco lab.</li>
+        <li><strong>Create your test customer.</strong> Enter a few details and we generate the rest of the customer record, with sample transactions and an investment account. With a Cisco lab you also get your POD and the lab users.</li>
+      </ol>
+      <form id="startForm">
+        <label for="r_password">Classroom password</label>
+        <input id="r_password" type="password" required>
+        <div class="hint">Provided by the proctors in the classroom.</div>
+
+        <fieldset>
+          <legend>Which lab will you use?</legend>
+          <div class="radio-row">
+            <input type="radio" id="lab_own" name="r_labType" value="own" required>
+            <label for="lab_own">My own lab</label>
+          </div>
+          <div class="radio-row">
+            <input type="radio" id="lab_cisco" name="r_labType" value="cisco" required>
+            <label for="lab_cisco">Borrow a Cisco lab</label>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="primary" id="startBtn">Continue</button>
+      </form>
+      <p class="hint">You can come back to this page any time. If your customer already exists, it won't be created again.</p>
+    </div>
+
+    <!-- STEP 2: CUSTOMER -->
+    <div id="panelCustomerStep" style="display:none;">
+      <div class="banner" id="customerBanner"></div>
+      <p class="hint" id="customerLoading" style="display:none;">Loading…</p>
+      <form id="customerForm">
+        <p class="hint" id="cf_introHint"></p>
+
+        <div class="row2">
+          <div>
+            <label for="cf_firstName">First name</label>
+            <input id="cf_firstName" required autocomplete="given-name">
+          </div>
+          <div>
+            <label for="cf_lastName">Last name</label>
+            <input id="cf_lastName" required autocomplete="family-name">
+          </div>
+        </div>
+
+        <label for="cf_pin">Choose a 4-digit PIN</label>
+        <input id="cf_pin" inputmode="numeric" maxlength="4" placeholder="1234" required>
+        <div class="hint">PIN is used by the AI Agent for authentication purposes. Take note of your PIN as it will not be showed again</div>
+
+        <div id="cf_phoneGroup">
+        <label for="cf_phone">Your mobile phone number</label>
+        <input id="cf_phone" type="tel" inputmode="tel" placeholder="971501234567" required>
+        <div class="hint" id="cf_phone_hint">Use the mobile number where you can receive the calls during the labs. It also identifies your customer. Enter country code and number, digits only (no + or spaces)</div>
+        </div>
+
+        <label for="cf_email">Your email</label>
+        <input id="cf_email" type="email" required autocomplete="email">
+        <div class="hint">Use your real email address. The payment link is sent here.</div>
+
+        <button type="submit" class="primary" id="customerSubmitBtn">Create my test customer</button>
+        <button type="button" class="secondary" id="customerBackBtn">Back</button>
+      </form>
+    </div>
+
+    <!-- STEP 3: RESULTS -->
+    <div id="panelResults" style="display:none;">
+      <div class="banner" id="resultsBanner"></div>
+      <div class="confirm-box">📥 Recommended: download your record below and save it somewhere safe. Your PIN is only shown now.</div>
+
+      <div class="results-cols">
+      <div id="podResults">
+      <div class="col-head"><div class="section-title">Your Lab POD</div></div>
+      <p style="text-align:center; margin: 4px 0 20px;">
+        <span class="pod-badge" id="resPodBadge"></span>
+      </p>
+      <div class="result-grid">
+        <div class="result-row">
+          <div class="result-row-head">
+            <span class="k">Admin login (Control Hub)</span>
+            <button type="button" class="copy-btn" data-copy-email="resAdminEmail" data-copy-password="resLabPassword1">Copy</button>
+          </div>
+          <span class="v" id="resAdminEmail"></span>
+          <div class="v2">Password: <span id="resLabPassword1"></span></div>
+        </div>
+        <div class="result-row">
+          <div class="result-row-head">
+            <span class="k">Agent login (Agent Desktop)</span>
+            <button type="button" class="copy-btn" data-copy-email="resAgentEmail" data-copy-password="resLabPassword2">Copy</button>
+          </div>
+          <span class="v" id="resAgentEmail"></span>
+          <div class="v2">Password: <span id="resLabPassword2"></span></div>
+        </div>
+        <div class="result-row">
+          <div class="result-row-head">
+            <span class="k">Assigned Team and Queue</span>
+          </div>
+          <div class="v2">Team: <span class="v" id="resPodTeam"></span></div>
+          <div class="v2">Queue: <span class="v" id="resPodQueue"></span></div>
+          <div class="hint" style="margin-top:8px;">Your agent is assigned to this Team and Queue for inbound telephony. These are already created, so you do not need to create them.</div>
+        </div>
+        <div class="result-row" id="resCustomerProfileRow" style="display:none;">
+          <div class="result-row-head">
+            <span class="k">Customer login (Webex App)</span>
+            <button type="button" class="copy-btn" data-copy-email="resCustomerProfileEmail" data-copy-password="resCustomerProfilePassword" data-copy-phone="resCustomerProfilePhone">Copy</button>
+          </div>
+          <span class="v" id="resCustomerProfileEmail"></span>
+          <div class="v2">Password: <span id="resCustomerProfilePassword"></span></div>
+          <div class="v2">Phone: <span id="resCustomerProfilePhone"></span></div>
+          <div class="hint" style="margin-top:8px;">Log into the Webex App with these customer credentials to make and receive calls, including calls to US numbers, at no cost to your personal phone. The phone number above is this customer's Webex Calling number. It is the number your customer record uses.</div>
+        </div>
+      </div>
+      <button type="button" class="secondary" id="downloadPodBtn">Download POD Info</button>
+      </div>
+
+      <div id="airtableCol">
+
+
+      <div class="col-head">
+        <div class="section-title">Your Test Customer Record</div>
+        <button type="button" class="refresh-btn" id="refreshRecordBtn" title="Reload your record from Airtable">&#8635; Refresh</button>
+      </div>
+      <div class="result-grid" id="customerSummaryGrid"></div>
+      <div class="section-title" style="margin-top:14px;">Recent transactions</div>
+      <div id="resultsTransactionsList"></div>
+      <div class="section-title" id="fraudCasesTitle" style="margin-top:14px; display:none;">Fraud cases</div>
+      <div id="resultsFraudCasesList"></div>
+      <div class="section-title">Investment account</div>
+      <div class="result-grid" id="investmentSummaryGrid"></div>
+      <div id="resultsPositionsList"></div>
+      <div id="airtableAccess">
+      <div class="section-title">Webex Bank Airtable access</div>
+      <div class="result-grid">
+        <div class="result-row">
+          <div class="result-row-head">
+            <span class="k">Base ID</span>
+            <button type="button" class="copy-btn" id="copyBaseBtn">Copy</button>
+          </div>
+          <span class="v" id="resAirtableBase" style="font-size:0.9rem; word-break:break-all;"></span>
+        </div>
+        <div class="result-row">
+          <div class="result-row-head">
+            <span class="k">Personal access token</span>
+            <button type="button" class="copy-btn" id="copyTokenBtn">Copy</button>
+          </div>
+          <span class="v" id="resAirtableToken" style="font-size:0.8rem; word-break:break-all;"></span>
+          <div class="hint" style="margin-top:8px;">You will need the Base ID and the token during the labs to connect to the Webex Bank Airtable base. Keep them safe.</div>
+        </div>
+      </div>
+      </div>
+      <button type="button" class="secondary" id="downloadCustomerBtn">Download Customer Record Info</button>
+      <button type="button" class="secondary" id="toggleEditBtn">Edit customer record</button>
+
+      <form id="editCustomerForm" style="display:none;">
+        <div class="section-title">Edit customer record</div>
+        <div class="row2">
+          <div>
+            <label for="ec_firstName">First name</label>
+            <input id="ec_firstName" required>
+          </div>
+          <div>
+            <label for="ec_lastName">Last name</label>
+            <input id="ec_lastName" required>
+          </div>
+        </div>
+        <label for="ec_dob">Date of birth</label>
+        <input id="ec_dob" type="date" required>
+        <p class="hint">Your PIN isn't shown here for security. If you don't remember it, contact the lab proctors.</p>
+        <label for="ec_phone">Phone number</label>
+        <input id="ec_phone" type="tel" required>
+        <label for="ec_email">Email</label>
+        <input id="ec_email" type="email" required>
+        <label for="ec_address">Address</label>
+        <textarea id="ec_address" required></textarea>
+        <label for="ec_balance">Balance ($)</label>
+        <input id="ec_balance" type="number" step="0.01" required>
+
+        <div class="confirm-box">
+          <label for="ec_confirmPin">Enter your current PIN to authorize changes</label>
+          <input id="ec_confirmPin" inputmode="numeric" maxlength="4" placeholder="1234" required>
+        </div>
+
+        <button type="submit" class="primary" id="editCustomerSaveBtn">Save changes</button>
+        <button type="button" class="secondary" id="cancelEditBtn">Cancel</button>
+      </form>
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Theme sync (mirrors the surrounding site; see site-utils.js) ---------- */
+function applyTheme() {
+  try {
+    document.body.classList.toggle("dark", localStorage.getItem("cp-theme") === "slate");
+  } catch (err) {}
+}
+applyTheme();
+window.addEventListener("storage", (e) => { if (e.key === "cp-theme" || e.key === null) applyTheme(); });
+setInterval(applyTheme, 1000);
+
+/* ---------- Config ---------- */
+const CLASSROOM_PASSWORD = "Dubai2027";
+// Cisco lab (Bootcamp tenant) shared accounts. POD number n (1-10) maps to
+// agent#n, customer#n and customer record CUST-00n. The admin user is shared by all PODs.
+const POD_MIN = 1;
+const POD_MAX = 10;
+const LAB_ACCOUNT_PREFIX = "bootcampfy26";
+const LAB_EMAIL_DOMAIN = "gmail.com";
+const ADMIN_PASSWORD = "BcampME!27";
+const AGENT_PASSWORD = "Bootcamp!26";
+const CUSTOMER_PASSWORD = "Bootcamp!26";
+const adminEmail = () => `${LAB_ACCOUNT_PREFIX}+admin@${LAB_EMAIL_DOMAIN}`;
+const agentEmailFor = (pod) => `${LAB_ACCOUNT_PREFIX}+agent${pod}@${LAB_EMAIL_DOMAIN}`;
+const customerEmailFor = (pod) => `${LAB_ACCOUNT_PREFIX}+cust${pod}@${LAB_EMAIL_DOMAIN}`;
+const PIN_PATTERN = /^\d{4}$/;
+const FIXED_TXN_COUNT = 3;
+
+// LAB31207-Tracking base: one row per assigned Cisco lab POD (Email, POD, CustomerProfile).
+// The Customers table stays the source of truth for who holds a POD; this table is the
+// tracking record the proctors use.
+const TRACKING_TOKEN = "patteXO8XdAm8i6xC.0ebc2ecd57e746b06d7f5e276cf1cef70cd896aa0ff4a305ed13403c88579ed5";
+const TRACKING_BASE_ID = "appSZDwSKoPSEtFWj";
+const TRACKING_API_URL = `https://api.airtable.com/v0/${TRACKING_BASE_ID}/${encodeURIComponent("PodAssignments")}`;
+
+// Customer Portal's banking demo base
+const BANKING_TOKEN = "pat7EAY1uk4ZqxSJ1.f582b560ccf0ae8e4c9a6b804a67e5e1d29a0173300e01f46c62cc6e9b675858";
+const BANKING_BASE_ID = "appcyTYF3nQqgReHR";
+const CUSTOMERS_API_URL = `https://api.airtable.com/v0/${BANKING_BASE_ID}/${encodeURIComponent("Customers")}`;
+const TRANSACTIONS_API_URL = `https://api.airtable.com/v0/${BANKING_BASE_ID}/${encodeURIComponent("Transactions")}`;
+const INVESTMENT_API_URL = `https://api.airtable.com/v0/${BANKING_BASE_ID}/${encodeURIComponent("Investment")}`;
+const FRAUDCASES_API_URL = `https://api.airtable.com/v0/${BANKING_BASE_ID}/${encodeURIComponent("FraudCases")}`;
+const POSITIONS_API_URL = `https://api.airtable.com/v0/${BANKING_BASE_ID}/${encodeURIComponent("Positions")}`;
+
+// Static, manually-maintained mapping of customer profile # -> Webex Calling
+// number (see fetch_customer_numbers.sh — no Webex credential is ever embedded
+// in this app; the file is just plain JSON, same pattern as the CSV above).
+const CUSTOMER_PROFILE_NUMBERS_PATH = "../lab_tracking/customer_profile_numbers.json";
+let customerProfileNumbersCache = null;
+async function loadCustomerProfileNumbers() {
+  if (customerProfileNumbersCache) return customerProfileNumbersCache;
+  try {
+    const res = await fetch(CUSTOMER_PROFILE_NUMBERS_PATH, { cache: "no-store" });
+    if (!res.ok) throw new Error("not found");
+    customerProfileNumbersCache = await res.json();
+  } catch (err) {
+    customerProfileNumbersCache = {};
+  }
+  return customerProfileNumbersCache;
+}
+
+const VENDORS = ["Amazon", "Starbucks", "Zara", "Best Buy", "Shell Gas", "Whole Foods", "Delta Airlines",
+  "Apple Store", "Uber", "Netflix", "99 Collectibles", "ACME Tech", "Hilton Hotels", "Target", "IKEA"];
+const CITIES = ["Madrid", "Amsterdam", "New York", "Chicago", "London", "Paris", "Berlin", "Barcelona",
+  "Miami", "Austin", "San Francisco", "Dublin"];
+
+/* ---------- Small helpers ---------- */
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pad(n, len) { return String(n).padStart(len, "0"); }
+function randomChoice(arr) { return arr[randInt(0, arr.length - 1)]; }
+function randomMoney(min, max) { return Math.round((Math.random() * (max - min) + min) * 100) / 100; }
+function randomSSN() { return `${pad(randInt(0, 999), 3)}-${pad(randInt(0, 99), 2)}-${pad(randInt(0, 9999), 4)}`; }
+function randomFutureDate(minMonths, maxMonths) {
+  const d = new Date();
+  d.setMonth(d.getMonth() + randInt(minMonths, maxMonths));
+  return d.toISOString().slice(0, 10);
+}
+function randomPastDate(minDays, maxDays) {
+  const d = new Date();
+  d.setDate(d.getDate() - randInt(minDays, maxDays));
+  return d.toISOString().slice(0, 10);
+}
+function normalizeEmail(e) { return e.trim().toLowerCase(); }
+function escapeFormulaValue(v) { return String(v).replace(/'/g, "\\'"); }
+function sanitizePhone(v) { return v.replace(/[^\d]/g, ""); }
+function showBanner(el, type, msg) { el.className = `banner ${type} show`; el.textContent = msg; }
+function hideBanner(el) { el.className = "banner"; el.textContent = ""; }
+
+function copyToClipboard(text, btn) {
+  const restoreLabel = btn.textContent;
+  const onDone = () => {
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = restoreLabel; }, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+  } else {
+    fallbackCopy(text, onDone);
+  }
+}
+function fallbackCopy(text, onDone) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (err) {}
+  document.body.removeChild(ta);
+  onDone();
+}
+function downloadTextFile(filename, text) {
+  const blob = new Blob([text], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function updateLabUserInfo(patch) {
+  let info = {};
+  try { info = JSON.parse(localStorage.getItem("labUserInfo") || "{}"); } catch (err) {}
+  Object.assign(info, patch);
+  try { localStorage.setItem("labUserInfo", JSON.stringify(info)); } catch (err) {}
+}
+
+/* ---------- Airtable: tracking base (POD assignments) ---------- */
+/* ---------- Airtable: banking base (Customers / Transactions) ---------- */
+async function bankingFetch(baseUrl, pathSuffix, options = {}) {
+  const res = await fetch(`${baseUrl}${pathSuffix}`, {
+    ...options,
+    headers: {
+      "Authorization": `Bearer ${BANKING_TOKEN}`,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error?.message || `Request failed (${res.status})`);
+  return data;
+}
+const customersFetch = (path, opts) => bankingFetch(CUSTOMERS_API_URL, path, opts);
+const transactionsFetch = (path, opts) => bankingFetch(TRANSACTIONS_API_URL, path, opts);
+const investmentFetch = (path, opts) => bankingFetch(INVESTMENT_API_URL, path, opts);
+const positionsFetch = (path, opts) => bankingFetch(POSITIONS_API_URL, path, opts);
+const fraudCasesFetch = (path, opts) => bankingFetch(FRAUDCASES_API_URL, path, opts);
+
+async function findCustomerByIdOnly(customerId) {
+  const formula = encodeURIComponent(`{CustomerID}='${escapeFormulaValue(customerId)}'`);
+  const data = await customersFetch(`?filterByFormula=${formula}&maxRecords=1`);
+  return data.records[0] || null;
+}
+async function findCustomer(customerId, pin) {
+  const formula = encodeURIComponent(
+    `AND({CustomerID}='${escapeFormulaValue(customerId)}',{PIN}='${escapeFormulaValue(pin)}')`
+  );
+  const data = await customersFetch(`?filterByFormula=${formula}&maxRecords=1`);
+  return data.records[0] || null;
+}
+async function createCustomerRecord(fields) {
+  return customersFetch("", { method: "POST", body: JSON.stringify({ records: [{ fields }] }) });
+}
+async function updateCustomerRecord(recordId, fields) {
+  return customersFetch(`/${recordId}`, { method: "PATCH", body: JSON.stringify({ fields }) });
+}
+async function fetchTransactionsByIds(ids) {
+  if (!ids || ids.length === 0) return [];
+  const formula = "OR(" + ids.map((id) => `RECORD_ID()='${id}'`).join(",") + ")";
+  const params = new URLSearchParams({ filterByFormula: formula });
+  const data = await transactionsFetch(`?${params.toString()}`);
+  return data.records;
+}
+/* BEGIN PROVISIONING */
+// Customer ID scheme: CUST-001..CUST-010 are reserved for Cisco lab PODs.
+// Attendees with their own lab get CUST-011 onwards. Each customer also gets
+// INV-<nnn> (same number) and one position that takes the lowest free ID POS-<nnn>
+// (3 digits, same format the MCP server generates).
+const OWN_LAB_FIRST_NUMBER = 11;
+const MAX_CUSTOMER_NUMBER = 999;
+const POSITIONS_PER_CUSTOMER = 1;
+const STOCK_TICKERS = ["MOON", "YLO", "CATV", "DEBT", "HYPE"];
+const RISK_LEVELS = ["Low", "Medium", "High"];
+const SECTORS = ["Tech", "Finance", "Retail", "Entertainment"];
+const REWARDS_TIERS = ["Basic", "Elite", "Standard"];
+const CREDIT_CARDS = ["Travel Rewards Card", "Standard Cashback", "Platinum Card"];
+const STREETS = ["Maple Avenue", "Oak Street", "Cedar Lane", "Lakeview Drive", "Sunset Boulevard", "Park Road", "Highland Avenue", "River Street"];
+const ADDRESS_CITIES = ["Chicago, IL", "Austin, TX", "Denver, CO", "Seattle, WA", "Boston, MA", "Atlanta, GA"];
+
+function customerNumber(customerId) {
+  const m = /^CUST-(\d{3})$/.exec(customerId || "");
+  return m ? parseInt(m[1], 10) : null;
+}
+function formatCustomerId(n) { return `CUST-${pad(n, 3)}`; }
+function investmentIdFor(n) { return `INV-${pad(n, 3)}`; }
+function positionIdFromNumber(n) { return `POS-${pad(n, 3)}`; }
+// Free position numbers: the lowest numbers not used by any POS-<nnn> in the Positions table
+// (empty slots are reused before going above the highest number).
+async function freePositionNumbers(count) {
+  const used = new Set();
+  let offset = null;
+  do {
+    const params = new URLSearchParams({ pageSize: "100" });
+    params.append("fields[]", "Position_ID");
+    if (offset) params.set("offset", offset);
+    const data = await positionsFetch(`?${params.toString()}`);
+    for (const r of data.records) {
+      const m = /^POS-(\d+)$/.exec((r.fields && r.fields.Position_ID) || "");
+      if (m) used.add(parseInt(m[1], 10));
+    }
+    offset = data.offset || null;
+  } while (offset);
+  const free = [];
+  for (let n = 1; free.length < count; n++) {
+    if (!used.has(n)) free.push(n);
+  }
+  return free;
+}
+
+// The phone number is the customer's lookup key (the MCP tools match on digits only).
+function normalizePhone(v) {
+  let digits = String(v || "").replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  return digits;
+}
+function isValidPhone(digits) { return /^\d{8,15}$/.test(digits); }
+
+function shuffled(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = randInt(0, i);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function randomDOB() {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - randInt(25, 65));
+  d.setDate(d.getDate() - randInt(0, 364));
+  return d.toISOString().slice(0, 10);
+}
+function randomAddress() {
+  return `${randInt(100, 9999)} ${randomChoice(STREETS)}, ${randomChoice(ADDRESS_CITIES)} ${pad(randInt(10000, 99999), 5)}`;
+}
+
+async function findCustomerByPhone(phoneDigits) {
+  const formula = encodeURIComponent(`{PhoneNumber}='${escapeFormulaValue(phoneDigits)}'`);
+  const data = await customersFetch(`?filterByFormula=${formula}&maxRecords=1`);
+  return data.records[0] || null;
+}
+async function findCustomersByCustomerId(customerId) {
+  const formula = encodeURIComponent(`{CustomerID}='${escapeFormulaValue(customerId)}'`);
+  const data = await customersFetch(`?filterByFormula=${formula}`);
+  return data.records;
+}
+async function fetchAllCustomerIds() {
+  const ids = [];
+  let offset = null;
+  do {
+    const params = new URLSearchParams();
+    params.append("pageSize", "100");
+    params.append("fields[]", "CustomerID");
+    if (offset) params.append("offset", offset);
+    const data = await customersFetch(`?${params.toString()}`);
+    data.records.forEach((r) => { if (r.fields.CustomerID) ids.push(r.fields.CustomerID); });
+    offset = data.offset || null;
+  } while (offset);
+  return ids;
+}
+// Picks the number to try. attempt 0 takes the lowest free number (so IDs stay
+// contiguous when nobody else is registering). After a collision (attempt > 0) we pick
+// at random among the next few free numbers, widening each round, so that many people
+// who collided do not all retry on the same number again.
+function chooseFree(freeSorted, attempt) {
+  if (!freeSorted.length) return null;
+  const spread = attempt === 0 ? 0 : Math.min(freeSorted.length - 1, Math.pow(2, attempt + 1));
+  return freeSorted[randInt(0, spread)];
+}
+async function nextOwnLabCustomerNumber(attempt = 0) {
+  // Always go above the highest number in use: numbers are never reused, so leftover
+  // INV/POS records of a deleted customer cannot clash with a new one.
+  const numbers = (await fetchAllCustomerIds()).map(customerNumber).filter((n) => n != null);
+  const top = Math.max(OWN_LAB_FIRST_NUMBER - 1, ...numbers);
+  const wanted = attempt === 0 ? 1 : Math.pow(2, attempt + 1) + 1;
+  const free = [];
+  for (let n = top + 1; n <= MAX_CUSTOMER_NUMBER && free.length < wanted; n++) free.push(n);
+  const pick = chooseFree(free, attempt);
+  if (pick == null) throw new Error("No more customer IDs are available. Please contact the proctors.");
+  return pick;
+}
+
+// Airtable has no unique constraint and no transactions, so a number picked by two attendees
+// at the same moment can be created twice. The protection works like this:
+//   1. pick a number and create the record;
+//   2. wait SETTLE_MS, longer than any request or propagation delay, so every record created
+//      in the same window is visible to every contender;
+//   3. look at all records with that ID. The earliest-created one (ties broken by record id,
+//      the same rule for everybody) keeps it. Every contender sees the same set, so they all
+//      agree on a single winner. The others move to another number and repeat from step 2.
+// A newcomer that arrives after the settle window already sees the winner's record when it
+// picks its number, so it never competes for that number.
+// options.pick(attempt) returns the number to use; options.fieldsFor(n) returns extra fields
+// that depend on that number (e.g. the POD's phone number).
+var SETTLE_MS = 1200;
+const MAX_ASSIGN_ATTEMPTS = 10;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = () => sleep(SETTLE_MS + Math.random() * SETTLE_MS / 3);
+function earliest(records) {
+  return records.slice().sort((a, b) =>
+    (a.createdTime || "").localeCompare(b.createdTime || "") || a.id.localeCompare(b.id))[0] || null;
+}
+async function discardCustomerRecord(recordId) {
+  try {
+    await customersFetch(`/${recordId}`, { method: "DELETE" });
+  } catch (err) {
+    try { await updateCustomerRecord(recordId, { CustomerID: `UNASSIGNED-${Date.now()}` }); } catch (e) { /* best effort */ }
+  }
+}
+async function createCustomerWithUniqueId(baseFields, options = {}) {
+  const pick = options.pick || nextOwnLabCustomerNumber;
+  const fieldsFor = options.fieldsFor || (() => ({}));
+  let number = await pick(0);
+  const created = await createCustomerRecord({ ...baseFields, ...fieldsFor(number), CustomerID: formatCustomerId(number) });
+  let rec = created.records[0];
+  for (let attempt = 1; attempt <= MAX_ASSIGN_ATTEMPTS; attempt++) {
+    await settle();
+    const winner = earliest(await findCustomersByCustomerId(rec.fields.CustomerID));
+    if (!winner || winner.id === rec.id) return rec;
+    try {
+      number = await pick(attempt);
+    } catch (err) {
+      await discardCustomerRecord(rec.id); // lost the race and nothing else is free
+      throw err;
+    }
+    rec = await updateCustomerRecord(rec.id, { ...fieldsFor(number), CustomerID: formatCustomerId(number) });
+  }
+  await discardCustomerRecord(rec.id);
+  throw new Error("Could not reserve a unique customer ID. Please try again.");
+}
+
+// The same person submitting twice at once (double click, two tabs) must end up with one
+// record. After creating, look for other records for the same key (email for a POD, phone
+// for an own-lab customer). The earliest wins; a later duplicate is discarded.
+async function keepEarliestForOwner(record, lookupAll) {
+  await settle();
+  const first = earliest(await lookupAll());
+  if (!first || first.id === record.id) return record;
+  await discardCustomerRecord(record.id);
+  return first;
+}
+
+async function createTransactionsForCustomer(customerRecordId, count) {
+  const records = Array.from({ length: count }, () => ({
+    fields: {
+      CustomerID: [customerRecordId],
+      Amount: randomMoney(20, 3000),
+      Vendor: randomChoice(VENDORS),
+      City: randomChoice(CITIES),
+      Date: randomPastDate(1, 180)
+    }
+  }));
+  const data = await transactionsFetch("", { method: "POST", body: JSON.stringify({ records }) });
+  return data.records;
+}
+async function createInvestmentAccount(customerRecordId, number) {
+  const records = [{
+    fields: {
+      Investment_Acct: investmentIdFor(number),
+      CustomerID: [customerRecordId],
+      Risk_Tolerance: randomChoice(RISK_LEVELS),
+      Preferred_Sector: randomChoice(SECTORS)
+    }
+  }];
+  const data = await investmentFetch("", { method: "POST", body: JSON.stringify({ records }) });
+  return data.records[0];
+}
+async function createPositionsForInvestment(investmentRecordId, number) {
+  const tickers = shuffled(STOCK_TICKERS).slice(0, POSITIONS_PER_CUSTOMER);
+  const freeNumbers = await freePositionNumbers(tickers.length);
+  const records = tickers.map((ticker, i) => {
+    const purchase = randomMoney(5, 150);
+    const current = Math.round(purchase * (0.8 + Math.random() * 0.5) * 100) / 100;
+    return {
+      fields: {
+        Position_ID: positionIdFromNumber(freeNumbers[i]),
+        Investment_Acct: [investmentRecordId],
+        Stock_Ticker: ticker,
+        Quantity: randInt(5, 200),
+        Purchase_Price: purchase,
+        Current_Price: current
+      }
+    };
+  });
+  const data = await positionsFetch("", { method: "POST", body: JSON.stringify({ records }) });
+  return data.records;
+}
+async function fetchPositionsByIds(ids) {
+  if (!ids || ids.length === 0) return [];
+  const formula = "OR(" + ids.map((id) => `RECORD_ID()='${id}'`).join(",") + ")";
+  const data = await positionsFetch(`?${new URLSearchParams({ filterByFormula: formula }).toString()}`);
+  return data.records;
+}
+
+// Makes sure a customer has 3 transactions, one investment account and 1 position.
+// Creates only what is missing, so it is safe to call again after a partial failure.
+async function ensureRelatedData(customerRecord) {
+  const f = customerRecord.fields;
+  const number = customerNumber(f.CustomerID);
+  if (number == null) throw new Error(`Unexpected customer ID: ${f.CustomerID}`);
+
+  let transactions = (f.Transactions || []).length ? await fetchTransactionsByIds(f.Transactions) : [];
+  const missing = FIXED_TXN_COUNT - transactions.length;
+  if (missing > 0) transactions = transactions.concat(await createTransactionsForCustomer(customerRecord.id, missing));
+
+  let investment;
+  if ((f.InvestmentAccount || []).length) {
+    investment = await investmentFetch(`/${f.InvestmentAccount[0]}`);
+  } else {
+    investment = await createInvestmentAccount(customerRecord.id, number);
+  }
+  let positions = (investment.fields.Positions || []).length ? await fetchPositionsByIds(investment.fields.Positions) : [];
+  if (positions.length === 0) positions = await createPositionsForInvestment(investment.id, number);
+
+  return { transactions, investment, positions };
+}
+
+// ----- Cisco lab POD assignment: POD n <-> CUST-00n (n = 1..10) -----
+async function findPodCustomersByEmail(email) {
+  const formula = encodeURIComponent(`AND(LOWER({Email})='${escapeFormulaValue(email.toLowerCase())}',{WebexCalling}=1)`);
+  const data = await customersFetch(`?filterByFormula=${formula}`);
+  return data.records.filter((r) => {
+    const n = customerNumber(r.fields.CustomerID);
+    return n != null && n >= POD_MIN && n <= POD_MAX;
+  });
+}
+async function findPodCustomerByEmail(email) { return earliest(await findPodCustomersByEmail(email)); }
+async function findCustomersByPhone(phoneDigits) {
+  const formula = encodeURIComponent(`{PhoneNumber}='${escapeFormulaValue(phoneDigits)}'`);
+  return (await customersFetch(`?filterByFormula=${formula}`)).records;
+}
+// POD numbers that are free and have a Webex Calling number on file.
+async function nextFreePodNumber(candidates, attempt = 0) {
+  const used = new Set((await fetchAllCustomerIds()).map(customerNumber).filter((n) => n != null));
+  const free = candidates.filter((n) => !used.has(n));
+  const pick = chooseFree(free, attempt);
+  if (pick == null) throw new Error("All Cisco lab PODs are currently assigned. Please contact the proctors.");
+  return pick;
+}
+async function podCandidates(numbers) {
+  const out = [];
+  for (let n = POD_MIN; n <= POD_MAX; n++) {
+    if (isValidPhone(normalizePhone(numbers[String(n)]))) out.push(n);
+  }
+  return out;
+}
+
+// ----- Tracking: record every assigned POD in the LAB31207-Tracking base -----
+async function trackingFetch(pathSuffix, options = {}) {
+  const res = await fetch(`${TRACKING_API_URL}${pathSuffix}`, {
+    ...options,
+    headers: {
+      "Authorization": `Bearer ${TRACKING_TOKEN}`,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error?.message || `Request failed (${res.status})`);
+  return data;
+}
+// One row per (email, POD). Safe to call again on every visit: it only creates the row if
+// it is missing. A row from an earlier event for the same email but another POD is kept,
+// and a new row is added.
+async function recordPodAssignment(email, pod) {
+  const normalized = normalizeEmail(email);
+  const formula = encodeURIComponent(`AND(LOWER({Email})='${escapeFormulaValue(normalized)}',{POD}=${Number(pod)})`);
+  const found = await trackingFetch(`?filterByFormula=${formula}&maxRecords=1`);
+  if (found.records.length) return found.records[0];
+  const created = await trackingFetch("", {
+    method: "POST",
+    body: JSON.stringify({ records: [{ fields: { Email: normalized, POD: Number(pod), CustomerProfile: Number(pod) } }] })
+  });
+  return created.records[0];
+}
+/* END PROVISIONING */
+// Fraud cases linked to the customer record (shown only when there are any).
+let sessionFraudCases = [];
+async function fetchFraudCasesByIds(ids) {
+  if (!ids || ids.length === 0) return [];
+  const formula = "OR(" + ids.map((id) => `RECORD_ID()='${id}'`).join(",") + ")";
+  const data = await fraudCasesFetch(`?${new URLSearchParams({ filterByFormula: formula }).toString()}`);
+  return data.records;
+}
+function lookupValue(f, prefix) {
+  const key = Object.keys(f).find((k) => k.startsWith(prefix));
+  const v = key ? f[key] : null;
+  return Array.isArray(v) ? v.join(", ") : (v == null ? "" : String(v));
+}
+function escapeHtml(v) {
+  return String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function renderFraudCases(records) {
+  const title = document.getElementById("fraudCasesTitle");
+  const container = document.getElementById("resultsFraudCasesList");
+  if (!records || !records.length) {
+    title.style.display = "none";
+    container.innerHTML = "";
+    return;
+  }
+  title.style.display = "block";
+  container.innerHTML = [...records].sort((a, b) => (a.fields.CaseID || "").localeCompare(b.fields.CaseID || "")).map((r) => {
+    const f = r.fields;
+    const vendor = lookupValue(f, "Vendor");
+    const city = lookupValue(f, "City");
+    const amount = lookupValue(f, "Amount");
+    const detail = [vendor, city].filter(Boolean).map(escapeHtml).join(" · ") || "—";
+    return `<div class="txn-row">
+      <span class="txn-date">${escapeHtml(f.CaseID || "—")}</span>
+      <span class="txn-vendor">${detail} · ${escapeHtml(f.Status || "—")}</span>
+      <span class="txn-amount">${amount ? "$" + escapeHtml(amount) : ""}</span>
+    </div>`;
+  }).join("");
+}
+async function loadFraudCases(ids) {
+  try {
+    sessionFraudCases = await fetchFraudCasesByIds(ids);
+  } catch (e) {
+    sessionFraudCases = [];
+  }
+  renderFraudCases(sessionFraudCases);
+}
+function formatTransactionLines(txns) {
+  if (!txns || !txns.length) return ["", "Transactions: none"];
+  const lines = txns.map((t, i) => {
+    const f = t.fields || t;
+    const amount = Number(f.Amount || 0).toLocaleString();
+    return `  ${i + 1}. ${f.Date || "—"} — ${f.Vendor || "—"} (${f.City || "—"}) — $${amount}`;
+  });
+  return ["", "Transactions:"].concat(lines);
+}
+function renderTransactionsList(records) {
+  const container = document.getElementById("resultsTransactionsList");
+  if (!records.length) {
+    container.innerHTML = '<p class="hint">No transactions yet.</p>';
+    return;
+  }
+  const sorted = [...records].sort((a, b) => (b.fields.Date || "").localeCompare(a.fields.Date || ""));
+  container.innerHTML = sorted.map((r) => {
+    const f = r.fields;
+    return `<div class="txn-row">
+      <span class="txn-date">${f.Date || "—"}</span>
+      <span class="txn-vendor">${f.Vendor || "—"} · ${f.City || "—"}</span>
+      <span class="txn-amount">$${Number(f.Amount || 0).toLocaleString()}</span>
+    </div>`;
+  }).join("");
+}
+
+/* ---------- Wizard state ---------- */
+let sessionPod = null;          // number
+let sessionCustomerProfile = null;
+let sessionCustomerProfilePhone = null;
+
+let sessionAttendee = null;     // { partner, firstName, lastName }
+let sessionEmail = null;
+let sessionCustomerId = null;
+let sessionRecordId = null;
+let sessionTransactions = [];
+let sessionJustCreatedPin = null; // only set if this session created the record itself
+
+function showPanel(id) {
+  if (id !== "panelResults") document.querySelector(".wrap").classList.remove("wide");
+  ["panelLoading", "panelIntro", "panelCustomerStep", "panelResults"].forEach((p) => {
+    document.getElementById(p).style.display = p === id ? "block" : "none";
+  });
+}
+
+let sessionLabType = null;      // "own" | "cisco"
+let sessionInvestment = null;   // { investment, positions }
+
+/* ---------- Step 1: choose your lab ---------- */
+function configureCustomerForm() {
+  const cisco = sessionLabType === "cisco";
+  document.getElementById("cf_phoneGroup").style.display = cisco ? "none" : "block";
+  document.getElementById("cf_phone").required = !cisco;
+  document.getElementById("cf_introHint").textContent = cisco
+    ? "You will be assigned a Cisco lab POD (1 to 10) with its Agent and Customer users. Your customer ID and the customer's phone number come with the POD. The rest of the record is generated for you."
+    : "Your customer ID is assigned automatically when you submit. The rest of the record is generated for you.";
+  document.getElementById("customerSubmitBtn").textContent = cisco ? "Get my POD" : "Create my test customer";
+}
+document.getElementById("startForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const banner = document.getElementById("startBanner");
+  hideBanner(banner);
+  if (document.getElementById("r_password").value !== CLASSROOM_PASSWORD) {
+    return showBanner(banner, "error", "Incorrect classroom password.");
+  }
+  const choice = document.querySelector('input[name="r_labType"]:checked');
+  if (!choice) return showBanner(banner, "error", "Please choose which lab you will use.");
+  sessionLabType = choice.value;
+  configureCustomerForm();
+  hideBanner(document.getElementById("customerBanner"));
+  showPanel("panelCustomerStep");
+});
+document.getElementById("customerBackBtn").addEventListener("click", () => showPanel("panelIntro"));
+
+/* ---------- Step 2: create the test customer (own lab) ---------- */
+document.getElementById("customerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const banner = document.getElementById("customerBanner");
+  hideBanner(banner);
+
+  const cisco = sessionLabType === "cisco";
+  const firstName = document.getElementById("cf_firstName").value.trim();
+  const lastName = document.getElementById("cf_lastName").value.trim();
+  const pin = document.getElementById("cf_pin").value.trim();
+  const email = document.getElementById("cf_email").value.trim();
+  const phone = cisco ? "" : normalizePhone(document.getElementById("cf_phone").value);
+
+  if (!PIN_PATTERN.test(pin)) return showBanner(banner, "error", "PIN must be exactly 4 digits.");
+  if (!cisco && !isValidPhone(phone)) {
+    return showBanner(banner, "error", "Enter your mobile number with country code, digits only (8 to 15 digits).");
+  }
+
+  const btn = document.getElementById("customerSubmitBtn");
+  const idleLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = cisco ? "Assigning your POD…" : "Creating your customer…";
+
+  const generated = () => ({
+    FirstName: firstName,
+    LastName: lastName,
+    PIN: pin,
+    DOB: randomDOB(),
+    Email: email,
+    Address: randomAddress(),
+    SocialSecurity: randomSSN(),
+    Balance: randomMoney(5001, 25000),
+    CashbackBalance: randomMoney(0, 3000),
+    MaturityDate: randomFutureDate(3, 36),
+    RewardsTier: randomChoice(REWARDS_TIERS),
+    CreditCard: randomChoice(CREDIT_CARDS)
+  });
+
+  let record = null;
+  try {
+    if (cisco) {
+      const existing = await findPodCustomerByEmail(email);
+      if (existing) {
+        if (existing.fields.PIN !== pin) {
+          throw new Error("A POD is already assigned to this email. Enter the PIN you chose when you got it.");
+        }
+        record = existing; // returning attendee: same POD
+      } else {
+        const numbers = await loadCustomerProfileNumbers();
+        const candidates = await podCandidates(numbers);
+        if (!candidates.length) throw new Error("The Cisco lab numbers are not configured yet. Please contact the proctors.");
+        record = await createCustomerWithUniqueId(
+          { ...generated(), WebexCalling: true },
+          {
+            pick: (attempt) => nextFreePodNumber(candidates, attempt),
+            fieldsFor: (n) => ({ PhoneNumber: normalizePhone(numbers[String(n)]) })
+          }
+        );
+        const owner = await keepEarliestForOwner(record, () => findPodCustomersByEmail(email));
+        if (owner.id !== record.id) {
+          if (owner.fields.PIN !== pin) throw new Error("A POD is already assigned to this email. Enter the PIN you chose when you got it.");
+          record = owner; // submitted twice at once: keep the first POD
+        } else {
+          sessionJustCreatedPin = pin;
+        }
+      }
+    } else {
+      const existing = await findCustomerByPhone(phone);
+      if (existing) {
+        if (existing.fields.PIN !== pin) {
+          throw new Error("A customer with this phone number already exists. If it is yours, enter the PIN you chose when you created it.");
+        }
+        record = existing; // returning attendee: show the existing record
+      } else {
+        record = await createCustomerWithUniqueId({
+          ...generated(),
+          PhoneNumber: phone,
+          WebexCalling: false   // own lab: personal mobile
+        });
+        const owner = await keepEarliestForOwner(record, () => findCustomersByPhone(phone));
+        if (owner.id !== record.id) {
+          if (owner.fields.PIN !== pin) throw new Error("A customer with this phone number already exists. If it is yours, enter the PIN you chose when you created it.");
+          record = owner; // submitted twice at once: keep the first customer
+        } else {
+          sessionJustCreatedPin = pin;
+        }
+      }
+    }
+
+    sessionCustomerId = record.fields.CustomerID;
+    sessionEmail = record.fields.Email || email;
+    const pod = cisco ? customerNumber(sessionCustomerId) : null;
+    sessionPod = pod;
+    sessionCustomerProfile = pod;
+    sessionCustomerProfilePhone = cisco ? record.fields.PhoneNumber : null;
+    updateLabUserInfo({
+      labType: cisco ? "cisco" : "own",
+      email: sessionEmail,
+      firstName: record.fields.FirstName || firstName,
+      lastName: record.fields.LastName || lastName,
+      pod: pod != null ? String(pod) : "",
+      adminEmail: cisco ? adminEmail() : "",
+      adminPassword: cisco ? ADMIN_PASSWORD : "",
+      agentEmail: cisco ? agentEmailFor(pod) : "",
+      agentPassword: cisco ? AGENT_PASSWORD : "",
+      labPassword: cisco ? AGENT_PASSWORD : "",
+      customerEmail: cisco ? customerEmailFor(pod) : "",
+      customerPassword: cisco ? CUSTOMER_PASSWORD : "",
+      customerPhone: record.fields.PhoneNumber || phone,
+      customerId: sessionCustomerId
+    });
+    await loadResultsFromRecord(record);
+  } catch (err) {
+    if (record) {
+      showBanner(banner, "error",
+        `Your customer ${record.fields.CustomerID} was created, but some data could not be added: ${err.message} Submit this form again with the same ${cisco ? "email" : "phone number"} and PIN to finish.`);
+    } else {
+      showBanner(banner, "error", err.message);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = idleLabel;
+  }
+});
+
+async function loadResultsFromRecord(record) {
+  sessionRecordId = record.id;
+  sessionCustomerId = record.fields.CustomerID;
+  updateLabUserInfo({ customerId: sessionCustomerId });
+
+  // Cisco lab POD: make sure it is recorded in the tracking base (never blocks the attendee).
+  let trackingWarning = null;
+  const podNumber = customerNumber(record.fields.CustomerID);
+  if (record.fields.WebexCalling && podNumber != null && podNumber >= POD_MIN && podNumber <= POD_MAX) {
+    try {
+      await recordPodAssignment(record.fields.Email, podNumber);
+    } catch (err) {
+      trackingWarning = `Your POD is assigned, but it could not be recorded in the tracking base (${err.message}). Please tell the proctors.`;
+    }
+  }
+
+  document.getElementById("resultsTransactionsList").innerHTML = '<p class="hint">Loading…</p>';
+  const related = await ensureRelatedData(record);
+  sessionTransactions = related.transactions;
+  sessionInvestment = { investment: related.investment, positions: related.positions };
+  renderResults(record.fields, sessionTransactions);
+  if (trackingWarning) showBanner(document.getElementById("resultsBanner"), "error", trackingWarning);
+}
+
+/* ---------- Step 3: Results ---------- */
+function renderResults(customerFields, txns) {
+  showPanel("panelResults");
+  document.querySelector(".wrap").classList.toggle("wide", sessionPod != null);
+
+  // POD section (only for borrowed Cisco labs)
+  const pod = sessionPod;
+  document.getElementById("podResults").style.display = pod != null ? "block" : "none";
+  if (pod != null) {
+    document.getElementById("resPodBadge").textContent = `POD ${pod}`;
+    document.getElementById("resAdminEmail").textContent = adminEmail();
+    document.getElementById("resLabPassword1").textContent = ADMIN_PASSWORD;
+    document.getElementById("resAgentEmail").textContent = agentEmailFor(pod);
+    document.getElementById("resLabPassword2").textContent = AGENT_PASSWORD;
+    document.getElementById("resPodTeam").textContent = `POD${pod}_Team`;
+    document.getElementById("resPodQueue").textContent = `POD${pod}_Queue`;
+    document.getElementById("resCustomerProfileEmail").textContent = customerEmailFor(pod);
+    document.getElementById("resCustomerProfilePassword").textContent = CUSTOMER_PASSWORD;
+    const podPhone = customerFields.PhoneNumber || sessionCustomerProfilePhone;
+    document.getElementById("resCustomerProfilePhone").textContent = podPhone ? `+${podPhone}` : "—";
+    document.getElementById("resCustomerProfileRow").style.display = "block";
+  }
+
+  // Token card: under the POD details when there is a POD, otherwise with the customer record.
+  const access = document.getElementById("airtableAccess");
+  if (pod != null) {
+    document.getElementById("podResults").appendChild(access);
+  } else {
+    document.getElementById("airtableCol").insertBefore(access, document.getElementById("downloadCustomerBtn"));
+  }
+  document.getElementById("resAirtableToken").textContent = BANKING_TOKEN;
+  document.getElementById("resAirtableBase").textContent = BANKING_BASE_ID;
+
+  // Customer section
+  const f = customerFields;
+  const grid = document.getElementById("customerSummaryGrid");
+  const rows = [
+    ["Customer ID", f.CustomerID],
+    ["Name", `${f.FirstName || ""} ${f.LastName || ""}`.trim()],
+    ["Date of Birth", f.DOB],
+    ["Phone Number", f.PhoneNumber],
+    ["Email", f.Email],
+    ["Address", f.Address],
+    ["Balance", f.Balance != null ? `$${Number(f.Balance).toLocaleString()}` : ""],
+    ["Rewards Tier", f.RewardsTier],
+    ["Credit Card", f.CreditCard],
+    ["Cashback Balance", f.CashbackBalance != null ? `$${Number(f.CashbackBalance).toLocaleString()}` : ""],
+    ["Maturity Date", f.MaturityDate]
+  ];
+  grid.innerHTML = rows.map(([k, v]) =>
+    `<div class="result-row"><span class="k">${k}</span><span class="v" style="font-size:0.9rem;">${v || "—"}</span></div>`
+  ).join("");
+
+  if (Array.isArray(txns) && txns.length && txns[0].fields) {
+    renderTransactionsList(txns);
+  } else if (Array.isArray(txns) && txns.length) {
+    renderTransactionsList(txns.map((t) => ({ fields: t })));
+  } else {
+    renderTransactionsList([]);
+  }
+  loadFraudCases(f.FraudCases);
+
+  // Investment account
+  const inv = sessionInvestment && sessionInvestment.investment;
+  const positions = (sessionInvestment && sessionInvestment.positions) || [];
+  const invGrid = document.getElementById("investmentSummaryGrid");
+  if (inv) {
+    const total = positions.reduce((sum, r) => sum + Number(r.fields.Quantity || 0) * Number(r.fields.Current_Price || 0), 0);
+    const invRows = [
+      ["Investment account", inv.fields.Investment_Acct],
+      ["Risk tolerance", inv.fields.Risk_Tolerance],
+      ["Preferred sector", inv.fields.Preferred_Sector],
+      ["Total investment balance", positions.length ? `$${Math.round(total).toLocaleString()}` : ""]
+    ];
+    invGrid.innerHTML = invRows.map(([k, v]) =>
+      `<div class="result-row"><span class="k">${k}</span><span class="v" style="font-size:0.9rem;">${v || "—"}</span></div>`
+    ).join("");
+    document.getElementById("resultsPositionsList").innerHTML = positions.length
+      ? [...positions].sort((a, b) => (a.fields.Position_ID || "").localeCompare(b.fields.Position_ID || "")).map((r) => {
+          const pf = r.fields;
+          return `<div class="txn-row">
+            <span class="txn-date">${pf.Position_ID || "—"}</span>
+            <span class="txn-vendor">${pf.Stock_Ticker || "—"} · ${pf.Quantity || 0} @ $${Number(pf.Current_Price || 0).toLocaleString()}</span>
+            <span class="txn-amount">$${Math.round(Number(pf.Quantity || 0) * Number(pf.Current_Price || 0)).toLocaleString()}</span>
+          </div>`;
+        }).join("")
+      : '<p class="hint">No positions yet.</p>';
+  } else {
+    invGrid.innerHTML = "";
+    document.getElementById("resultsPositionsList").innerHTML = "";
+  }
+
+  // Populate edit form defaults for when "Edit" is opened
+  document.getElementById("ec_firstName").value = f.FirstName || "";
+  document.getElementById("ec_lastName").value = f.LastName || "";
+  document.getElementById("ec_dob").value = f.DOB || "";
+  document.getElementById("ec_dob").max = new Date().toISOString().slice(0, 10);
+  document.getElementById("ec_phone").value = f.PhoneNumber || "";
+  document.getElementById("ec_phone").readOnly = !!f.WebexCalling; // POD numbers come from Control Hub
+  document.getElementById("ec_email").value = f.Email || "";
+  document.getElementById("ec_address").value = f.Address || "";
+  document.getElementById("ec_balance").value = f.Balance != null ? f.Balance : 0;
+  document.getElementById("ec_confirmPin").value = "";
+  document.getElementById("editCustomerForm").style.display = "none";
+}
+
+document.querySelectorAll(".copy-btn[data-copy-email]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const emailEl = document.getElementById(btn.getAttribute("data-copy-email"));
+    const pwdEl = document.getElementById(btn.getAttribute("data-copy-password"));
+    let text = `Email: ${emailEl.textContent}\nPassword: ${pwdEl.textContent}`;
+    const phoneAttr = btn.getAttribute("data-copy-phone");
+    if (phoneAttr) {
+      const phoneEl = document.getElementById(phoneAttr);
+      if (phoneEl && phoneEl.textContent) text += `\nPhone: ${phoneEl.textContent}`;
+    }
+    copyToClipboard(text, btn);
+  });
+});
+
+document.getElementById("copyBaseBtn").addEventListener("click", (e) => {
+  copyToClipboard(BANKING_BASE_ID, e.currentTarget);
+});
+
+document.getElementById("copyTokenBtn").addEventListener("click", (e) => {
+  copyToClipboard(BANKING_TOKEN, e.currentTarget);
+});
+
+document.getElementById("downloadPodBtn").addEventListener("click", () => {
+  const lines = [document.getElementById("resPodBadge").textContent];
+  lines.push(`Admin: ${document.getElementById("resAdminEmail").textContent} / ${document.getElementById("resLabPassword1").textContent}`);
+  lines.push(`Agent: ${document.getElementById("resAgentEmail").textContent} / ${document.getElementById("resLabPassword2").textContent}`);
+  lines.push(`Team: ${document.getElementById("resPodTeam").textContent}`, `Queue: ${document.getElementById("resPodQueue").textContent} (the agent is assigned to this Team and Queue for inbound telephony)`);
+  if (document.getElementById("resCustomerProfileRow").style.display !== "none") {
+    lines.push(`Customer profile: ${document.getElementById("resCustomerProfileEmail").textContent} / ${document.getElementById("resCustomerProfilePassword").textContent}`);
+    lines.push(`Customer profile phone: ${document.getElementById("resCustomerProfilePhone").textContent}`);
+  }
+  downloadTextFile(`pod-${sessionPod}-info.txt`, lines.join("\n"));
+});
+
+document.getElementById("downloadCustomerBtn").addEventListener("click", () => {
+  const grid = document.getElementById("customerSummaryGrid");
+  const lines = [...grid.querySelectorAll(".result-row")].map((row) => {
+    const k = row.querySelector(".k").textContent;
+    const v = row.querySelector(".v").textContent;
+    return `${k}: ${v}`;
+  });
+  if (sessionJustCreatedPin) lines.splice(1, 0, `PIN: ${sessionJustCreatedPin}`);
+  lines.push(...formatTransactionLines(sessionTransactions));
+  if (sessionFraudCases.length) {
+    lines.push("", "Fraud cases:");
+    sessionFraudCases.forEach((r) => {
+      const ff = r.fields;
+      lines.push(`  ${ff.CaseID || "—"} — ${lookupValue(ff, "Vendor") || "—"} (${lookupValue(ff, "City") || "—"}) — ${ff.Status || "—"}`);
+    });
+  }
+  if (sessionInvestment && sessionInvestment.investment) {
+    const inf = sessionInvestment.investment.fields;
+    lines.push("", `Investment account: ${inf.Investment_Acct} (risk ${inf.Risk_Tolerance || "—"}, sector ${inf.Preferred_Sector || "—"})`);
+    sessionInvestment.positions.forEach((r) => {
+      const pf = r.fields;
+      lines.push(`  ${pf.Position_ID} — ${pf.Stock_Ticker}: ${pf.Quantity} @ $${pf.Current_Price}`);
+    });
+  }
+  lines.push("", `Webex Bank Airtable base ID: ${BANKING_BASE_ID}`, `Webex Bank Airtable personal access token: ${BANKING_TOKEN}`);
+  downloadTextFile(`${sessionCustomerId}-record.txt`, lines.join("\n"));
+});
+
+/* ---------- Refresh: reload the current record from Airtable ---------- */
+document.getElementById("refreshRecordBtn").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  const banner = document.getElementById("resultsBanner");
+  hideBanner(banner);
+  btn.disabled = true;
+  btn.textContent = "Refreshing…";
+  try {
+    const record = await findCustomerByIdOnly(sessionCustomerId);
+    if (!record) throw new Error("Your customer record was not found.");
+    sessionRecordId = record.id;
+    const related = await ensureRelatedData(record);
+    sessionTransactions = related.transactions;
+    sessionInvestment = { investment: related.investment, positions: related.positions };
+    renderResults(record.fields, sessionTransactions);
+    showBanner(banner, "success", `Record refreshed from Airtable at ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}.`);
+  } catch (err) {
+    showBanner(banner, "error", `Could not refresh: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "\u21BB Refresh";
+  }
+});
+
+/* ---------- Edit customer record ---------- */
+document.getElementById("toggleEditBtn").addEventListener("click", () => {
+  const form = document.getElementById("editCustomerForm");
+  form.style.display = form.style.display === "none" ? "block" : "none";
+});
+document.getElementById("cancelEditBtn").addEventListener("click", () => {
+  document.getElementById("editCustomerForm").style.display = "none";
+});
+
+document.getElementById("editCustomerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const banner = document.getElementById("resultsBanner");
+  hideBanner(banner);
+
+  const confirmPin = document.getElementById("ec_confirmPin").value.trim();
+  const phone = normalizePhone(document.getElementById("ec_phone").value);
+  const balance = parseFloat(document.getElementById("ec_balance").value);
+
+  if (!PIN_PATTERN.test(confirmPin)) {
+    return showBanner(banner, "error", "Enter your current 4-digit PIN to authorize changes.");
+  }
+  if (Number.isNaN(balance)) {
+    return showBanner(banner, "error", "Enter a valid balance.");
+  }
+  if (!isValidPhone(phone)) {
+    return showBanner(banner, "error", "Enter your mobile number with country code, digits only (8 to 15 digits).");
+  }
+
+  const btn = document.getElementById("editCustomerSaveBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving…";
+
+  try {
+    const verified = await findCustomer(sessionCustomerId, confirmPin);
+    if (!verified || verified.id !== sessionRecordId) {
+      throw new Error("Incorrect PIN. Changes were not saved.");
+    }
+    const phoneOwner = await findCustomerByPhone(phone);
+    if (phoneOwner && phoneOwner.id !== sessionRecordId) {
+      throw new Error("Another customer already uses that phone number. Changes were not saved.");
+    }
+
+    const updatedFields = {
+      FirstName: document.getElementById("ec_firstName").value.trim(),
+      LastName: document.getElementById("ec_lastName").value.trim(),
+      DOB: document.getElementById("ec_dob").value,
+      PhoneNumber: phone,
+      Email: document.getElementById("ec_email").value.trim(),
+      Address: document.getElementById("ec_address").value.trim(),
+      Balance: balance
+    };
+    await updateCustomerRecord(sessionRecordId, updatedFields);
+
+    updateLabUserInfo({ customerPhone: phone });
+    sessionJustCreatedPin = null; // no longer "just created" — don't leak PIN into future downloads
+    showBanner(banner, "success", "Changes saved.");
+    renderResults({ ...verified.fields, ...updatedFields }, sessionTransactions);
+    document.getElementById("editCustomerForm").style.display = "none";
+  } catch (err) {
+    showBanner(banner, "error", err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save changes";
+  }
+});
+
+/* ---------- Resume on return visit ---------- */
+async function init() {
+  let info = null;
+  try { info = JSON.parse(localStorage.getItem("labUserInfo") || "null"); } catch (err) {}
+
+  if (info && info.customerId) {
+    sessionPod = info.pod ? parseInt(info.pod, 10) : null;
+    sessionLabType = info.labType || (sessionPod != null ? "cisco" : "own");
+    sessionEmail = info.email || null;
+    sessionAttendee = { firstName: info.firstName || "", lastName: info.lastName || "", partner: info.partner || "" };
+    sessionCustomerProfile = sessionPod;
+    sessionCustomerId = info.customerId;
+    sessionCustomerProfilePhone = info.customerPhone || null;
+
+    try {
+      const record = await findCustomerByIdOnly(sessionCustomerId);
+      if (record) {
+        await loadResultsFromRecord(record);
+        return;
+      }
+    } catch (err) {
+      // Couldn't verify, fall through to the normal intro flow below.
+    }
+  }
+  showPanel("panelIntro");
+}
+init();
+</script>
+</body>
+</html>

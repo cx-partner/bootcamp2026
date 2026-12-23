@@ -1,6 +1,6 @@
 {
   "agent": {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "appTitle": "Webex Finance",
     "logo": "https://media2.giphy.com/media/3o1c4w24KcqM8xEQ9d/200.gif",
     "stopNavigateOnAcceptTask": false,
@@ -9,7 +9,9 @@
     "maximumNotificationCount": 3,
     "browserNotificationTimer": 8,
     "wxmConfigured": false,
-    "desktopChatApp": { "webexConfigured": true },
+    "desktopChatApp": {
+      "webexConfigured": true
+    },
     "area": {
       "advancedHeader": [
         {
@@ -25,10 +27,10 @@
           }
         },
         {
-          "comp": "agentx-webex"
+          "comp": "ai-assistant"
         },
         {
-          "comp": "ai-assistant"
+          "comp": "agentx-webex"
         },
         {
           "comp": "agentx-outdial"
@@ -77,7 +79,8 @@
               }
             ],
             "visibility": "IVR_TRANSCRIPT"
-          },{
+          },
+          {
             "comp": "md-tab",
             "attributes": {
               "slot": "tab",
@@ -85,76 +88,29 @@
             },
             "children": [
               {
-                "comp": "span",
-                "textContent": "Customer Journey"
+                "comp": "slot",
+                "attributes": {
+                  "name": "CUSTOMER_JOURNEY_WIDGET_TAB"
+                }
               }
-            ]
+            ],
+            "visibility": "CUSTOMER_JOURNEY_WIDGET"
           },
           {
             "comp": "md-tab-panel",
             "attributes": {
               "slot": "panel",
               "class": "widget-pane"
-            },
-            "children": [
-              {
-                "comp": "customer-journey-widget",
-                "script": "https://journey-widget.webex.com",
-                "attributes": {
-                  "show-alias-icon": "true",
-                  "condensed-view": "true"
-                },
-                "properties": {
-                  "interactionData": "$STORE.agentContact.taskSelected",
-                  "bearerToken": "$STORE.auth.accessToken",
-                  "organizationId": "$STORE.agent.orgId",
-                  "dataCenter": "$STORE.app.datacenter"
-                },
-                "wrapper": {
-                  "title": "Customer Journey Widget",
-                  "maximizeAreaName": "app-maximize-area"
-                }
-              }
-            ]
-          },
-          {
-            "comp": "md-tab",
-            "attributes": {
-              "slot": "tab"
             },
             "children": [
               {
                 "comp": "slot",
                 "attributes": {
-                  "name": "WXM_JOURNEY_TAB"
+                  "name": "CUSTOMER_JOURNEY_WIDGET"
                 }
               }
             ],
-            "visibility": "WXM_JOURNEY"
-          },
-          {
-            "comp": "md-tab-panel",
-            "attributes": {
-              "slot": "panel",
-              "class": "widget-pane"
-            },
-            "children": [
-              {
-                "comp": "agentx-wc-cloudcherry-widget",
-                "properties": {
-                  "userModel": "$STORE.app.userModel",
-                  "spaceId": "",
-                  "metricsId": "",
-                  "ani": "$STORE.agentContact.taskSelected.ani",
-                  "isDarkMode": "$STORE.app.darkMode"
-                },
-                "wrapper": {
-                  "title": "Customer Experience Journey",
-                  "maximizeAreaName": "app-maximize-area"
-                }
-              }
-            ],
-            "visibility": "WXM_JOURNEY"
+            "visibility": "CUSTOMER_JOURNEY_WIDGET"
           },
           {
             "comp": "md-tab",
@@ -169,7 +125,8 @@
                   "name": "CONTACT_HISTORY_TAB"
                 }
               }
-            ]
+            ],
+            "visibility": "CONTACT_HISTORY"
           },
           {
             "comp": "md-tab-panel",
@@ -184,7 +141,8 @@
                   "name": "CONTACT_HISTORY"
                 }
               }
-            ]
+            ],
+            "visibility": "CONTACT_HISTORY"
           },
           {
             "comp": "md-tab",
@@ -251,59 +209,11 @@
             "visibility": "SCREEN_POP"
           }
         ]
-      },
-      "navigation": [
-        {
-          "nav": {
-            "label": "Customer Journey Widget",
-            "icon": "launch",
-            "iconType": "momentum",
-            "navigateTo": "customerJourneyWidget",
-            "align": "top"
-          },
-          "page": {
-            "id": "customerJourneyWidget",
-            "widgets": {
-              "right": {
-                "comp": "customer-journey-widget",
-                "script": "https://journey-widget.webex.com",
-                "attributes": {
-                  "condensed-view": "true",
-                  "show-alias-icon": "true"
-                },
-                "properties": {
-                  "bearerToken": "$STORE.auth.accessToken",
-                  "organizationId": "$STORE.agent.orgId",
-                  "dataCenter": "$STORE.app.datacenter"
-                },
-                "wrapper": {
-                  "title": "Customer Journey Widget",
-                  "maximizeAreaName": "app-maximize-area"
-                }
-              }
-            },
-            "layout": {
-              "areas": [
-                [
-                  "right"
-                ]
-              ],
-              "size": {
-                "cols": [
-                  1
-                ],
-                "rows": [
-                  1
-                ]
-              }
-            }
-          }
-        }
-      ]
+      }
     }
   },
   "supervisor": {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "appTitle": "Webex Finance",
     "logo": "https://media2.giphy.com/media/3o1c4w24KcqM8xEQ9d/200.gif",
     "stopNavigateOnAcceptTask": false,
@@ -365,17 +275,18 @@
           {
             "comp": "md-tab",
             "attributes": {
-              "slot": "tab"
+              "slot": "tab",
+              "class": "widget-pane-tab"
             },
             "children": [
               {
                 "comp": "slot",
                 "attributes": {
-                  "name": "WXM_JOURNEY_TAB"
+                  "name": "CUSTOMER_JOURNEY_WIDGET_TAB"
                 }
               }
             ],
-            "visibility": "WXM_JOURNEY"
+            "visibility": "CUSTOMER_JOURNEY_WIDGET"
           },
           {
             "comp": "md-tab-panel",
@@ -385,21 +296,13 @@
             },
             "children": [
               {
-                "comp": "agentx-wc-cloudcherry-widget",
-                "properties": {
-                  "userModel": "$STORE.app.userModel",
-                  "spaceId": "",
-                  "metricsId": "",
-                  "ani": "$STORE.agentContact.taskSelected.ani",
-                  "isDarkMode": "$STORE.app.darkMode"
-                },
-                "wrapper": {
-                  "title": "Customer Experience Journey",
-                  "maximizeAreaName": "app-maximize-area"
+                "comp": "slot",
+                "attributes": {
+                  "name": "CUSTOMER_JOURNEY_WIDGET"
                 }
               }
             ],
-            "visibility": "WXM_JOURNEY"
+            "visibility": "CUSTOMER_JOURNEY_WIDGET"
           },
           {
             "comp": "md-tab",
@@ -414,7 +317,8 @@
                   "name": "CONTACT_HISTORY_TAB"
                 }
               }
-            ]
+            ],
+            "visibility": "CONTACT_HISTORY"
           },
           {
             "comp": "md-tab-panel",
@@ -429,7 +333,8 @@
                   "name": "CONTACT_HISTORY"
                 }
               }
-            ]
+            ],
+            "visibility": "CONTACT_HISTORY"
           },
           {
             "comp": "md-tab",
@@ -501,6 +406,7 @@
         "nav": {
           "label": "$I18N.common.homePageLabel",
           "icon": "home",
+          "iconActive": "home-active",
           "iconType": "momentum",
           "navigateTo": "home",
           "align": "top"
@@ -536,6 +442,9 @@
                     "textContent": "$I18N.pageSubHeader.queueName",
                     "attributes": {
                       "style": "margin-bottom:8px;"
+                    },
+                    "properties": {
+                      "htmlFor": "inp-queueName"
                     }
                   },
                   {
@@ -560,6 +469,9 @@
                     "textContent": "$I18N.pageSubHeader.channelType",
                     "attributes": {
                       "style": "margin-bottom:8px;"
+                    },
+                    "properties": {
+                      "htmlFor": "inp-channelType"
                     }
                   },
                   {
@@ -581,6 +493,9 @@
                     "textContent": "$I18N.pageSubHeader.managedTeams",
                     "attributes": {
                       "style": "margin-bottom:8px;"
+                    },
+                    "properties": {
+                      "htmlFor": "inp-managedTeams"
                     }
                   },
                   {
@@ -624,6 +539,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -638,6 +554,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -652,6 +569,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -666,6 +584,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -680,6 +599,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -694,6 +614,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -708,6 +629,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -722,26 +644,13 @@
               "height": 7,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
                 "org-id": "$STORE.agent.orgId",
                 "dashboard-id": "a4e99697-06d8-4575-b25d-82ef348e2410",
                 "widget-id": "9d80a068-099c-48e3-b8a8-207eb38c47c5"
-              }
-            },
-            "comp9": {
-              "comp": "analyzer-widget",
-              "width": 6,
-              "height": 7,
-              "attributes": {
-                "is-dark-mode": "$STORE.app.darkMode",
-                "filter": "$STORE.agent.analyzerInteractionFilter",
-                "access-token": "$STORE.auth.accessToken",
-                "user-id": "$STORE.agent.agentId",
-                "org-id": "$STORE.agent.orgId",
-                "dashboard-id": "a4e99697-06d8-4575-b25d-82ef348e2410",
-                "widget-id": "a0bbecca-0129-4649-9261-ef0fe69281aa"
               }
             }
           }
@@ -750,43 +659,9 @@
       "navigation": [
         {
           "nav": {
-            "label": "Customer Experience Analytics",
-            "icon": "/app/images/wxm.bcd45cc3.svg",
-            "iconType": "other",
-            "navigateTo": "wxm-metrics",
-            "align": "top"
-          },
-          "page": {
-            "id": "wxm-metrics",
-            "widgets": {
-              "comp1": {
-                "comp": "agentx-wc-cloudcherry-widget",
-                "attributes": {
-                  "metrics": true
-                },
-                "properties": {
-                  "userModel": "$STORE.app.userModel",
-                  "spaceId": "",
-                  "metricsId": "",
-                  "isDarkMode": "$STORE.app.darkMode",
-                  "agentId": "$STORE.agent.agentId"
-                }
-              }
-            },
-            "layout": {
-              "areas": [["comp1"]],
-              "size": {
-                "cols": [1],
-                "rows": [1]
-              }
-            }
-          },
-          "visibility": "WXM_METRICS"
-        },
-        {
-          "nav": {
             "label": "$I18N.tpw.widgetTitle",
             "icon": "team",
+            "iconActive": "team-active",
             "iconType": "momentum",
             "navigateTo": "tpw",
             "align": "top"
@@ -801,8 +676,7 @@
                 "height": 19,
                 "wrapper": {
                   "title": "$I18N.tpw.widgetTitle",
-                  "id": "tpw-1",
-                  "maximizeAreaName": "app-maximize-area"
+                  "id": "tpw-1"
                 },
                 "properties": {
                   "tpwConfigs": "$STORE.agent.tpwConfigs"
@@ -829,12 +703,7 @@
                 "height": 19,
                 "wrapper": {
                   "title": "$I18N.qmw.recordings",
-                  "id": "qmw-1",
-                  "maximizeAreaName": "app-maximize-area"
-                },
-                "properties": {
-                  "isDarkMode": "$STORE.app.darkMode",
-                  "isLoggedIntoStation": "$STORE.app.isStationLoginSuccess"
+                  "id": "qmw-1"
                 }
               }
             }
@@ -844,7 +713,7 @@
     }
   },
   "supervisorAgent": {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "appTitle": "Webex Finance",
     "logo": "https://media2.giphy.com/media/3o1c4w24KcqM8xEQ9d/200.gif",
     "stopNavigateOnAcceptTask": false,
@@ -859,10 +728,22 @@
     "area": {
       "advancedHeader": [
         {
-          "comp": "agentx-webex"
+          "comp": "digital-outbound",
+          "script": "https://wc.imiengage.io/AIC/engage_aic.js",
+          "attributes": {
+            "darkmode": "$STORE.app.darkMode",
+            "accessToken": "$STORE.auth.accessToken",
+            "orgId": "$STORE.agent.orgId",
+            "dataCenter": "$STORE.app.datacenter",
+            "emailCount": "$STORE.agent.channels.emailCount",
+            "socialCount": "$STORE.agent.channels.socialCount"
+          }
         },
         {
           "comp": "ai-assistant"
+        },
+        {
+          "comp": "agentx-webex"
         },
         {
           "comp": "agentx-outdial"
@@ -875,7 +756,6 @@
         }
       ],
       "panel": {
-
         "comp": "md-tabs",
         "attributes": {
           "class": "widget-tabs"
@@ -916,17 +796,18 @@
           {
             "comp": "md-tab",
             "attributes": {
-              "slot": "tab"
+              "slot": "tab",
+              "class": "widget-pane-tab"
             },
             "children": [
               {
                 "comp": "slot",
                 "attributes": {
-                  "name": "WXM_JOURNEY_TAB"
+                  "name": "CUSTOMER_JOURNEY_WIDGET_TAB"
                 }
               }
             ],
-            "visibility": "WXM_JOURNEY"
+            "visibility": "CUSTOMER_JOURNEY_WIDGET"
           },
           {
             "comp": "md-tab-panel",
@@ -936,21 +817,13 @@
             },
             "children": [
               {
-                "comp": "agentx-wc-cloudcherry-widget",
-                "properties": {
-                  "userModel": "$STORE.app.userModel",
-                  "spaceId": "",
-                  "metricsId": "",
-                  "ani": "$STORE.agentContact.taskSelected.ani",
-                  "isDarkMode": "$STORE.app.darkMode"
-                },
-                "wrapper": {
-                  "title": "Customer Experience Journey",
-                  "maximizeAreaName": "app-maximize-area"
+                "comp": "slot",
+                "attributes": {
+                  "name": "CUSTOMER_JOURNEY_WIDGET"
                 }
               }
             ],
-            "visibility": "WXM_JOURNEY"
+            "visibility": "CUSTOMER_JOURNEY_WIDGET"
           },
           {
             "comp": "md-tab",
@@ -965,7 +838,8 @@
                   "name": "CONTACT_HISTORY_TAB"
                 }
               }
-            ]
+            ],
+            "visibility": "CONTACT_HISTORY"
           },
           {
             "comp": "md-tab-panel",
@@ -980,8 +854,10 @@
                   "name": "CONTACT_HISTORY"
                 }
               }
-            ]
-          },{
+            ],
+            "visibility": "CONTACT_HISTORY"
+          },
+          {
             "comp": "md-tab",
             "attributes": {
               "slot": "tab",
@@ -1051,6 +927,7 @@
         "nav": {
           "label": "$I18N.common.homePageLabel",
           "icon": "home",
+          "iconActive": "home-active",
           "iconType": "momentum",
           "navigateTo": "home",
           "align": "top"
@@ -1086,6 +963,9 @@
                     "textContent": "$I18N.pageSubHeader.queueName",
                     "attributes": {
                       "style": "margin-bottom:8px;"
+                    },
+                    "properties": {
+                      "htmlFor": "inp-queueName"
                     }
                   },
                   {
@@ -1110,6 +990,9 @@
                     "textContent": "$I18N.pageSubHeader.channelType",
                     "attributes": {
                       "style": "margin-bottom:8px;"
+                    },
+                    "properties": {
+                      "htmlFor": "inp-channelType"
                     }
                   },
                   {
@@ -1131,6 +1014,9 @@
                     "textContent": "$I18N.pageSubHeader.managedTeams",
                     "attributes": {
                       "style": "margin-bottom:8px;"
+                    },
+                    "properties": {
+                      "htmlFor": "inp-managedTeams"
                     }
                   },
                   {
@@ -1174,6 +1060,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -1188,6 +1075,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -1202,6 +1090,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -1216,6 +1105,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -1230,6 +1120,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -1244,6 +1135,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -1258,6 +1150,7 @@
               "height": 5,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
@@ -1272,26 +1165,13 @@
               "height": 7,
               "attributes": {
                 "is-dark-mode": "$STORE.app.darkMode",
+                "theme": "$STORE.app.theme",
                 "filter": "$STORE.agent.analyzerInteractionFilter",
                 "access-token": "$STORE.auth.accessToken",
                 "user-id": "$STORE.agent.agentId",
                 "org-id": "$STORE.agent.orgId",
                 "dashboard-id": "a4e99697-06d8-4575-b25d-82ef348e2410",
                 "widget-id": "9d80a068-099c-48e3-b8a8-207eb38c47c5"
-              }
-            },
-            "comp9": {
-              "comp": "analyzer-widget",
-              "width": 6,
-              "height": 7,
-              "attributes": {
-                "is-dark-mode": "$STORE.app.darkMode",
-                "filter": "$STORE.agent.analyzerInteractionFilter",
-                "access-token": "$STORE.auth.accessToken",
-                "user-id": "$STORE.agent.agentId",
-                "org-id": "$STORE.agent.orgId",
-                "dashboard-id": "a4e99697-06d8-4575-b25d-82ef348e2410",
-                "widget-id": "a0bbecca-0129-4649-9261-ef0fe69281aa"
               }
             }
           }
@@ -1300,43 +1180,9 @@
       "navigation": [
         {
           "nav": {
-            "label": "Customer Experience Analytics",
-            "icon": "/app/images/wxm.bcd45cc3.svg",
-            "iconType": "other",
-            "navigateTo": "wxm-metrics",
-            "align": "top"
-          },
-          "page": {
-            "id": "wxm-metrics",
-            "widgets": {
-              "comp1": {
-                "comp": "agentx-wc-cloudcherry-widget",
-                "attributes": {
-                  "metrics": true
-                },
-                "properties": {
-                  "userModel": "$STORE.app.userModel",
-                  "spaceId": "",
-                  "metricsId": "",
-                  "isDarkMode": "$STORE.app.darkMode",
-                  "agentId": "$STORE.agent.agentId"
-                }
-              }
-            },
-            "layout": {
-              "areas": [["comp1"]],
-              "size": {
-                "cols": [1],
-                "rows": [1]
-              }
-            }
-          },
-          "visibility": "WXM_METRICS"
-        },
-        {
-          "nav": {
             "label": "$I18N.tpw.widgetTitle",
             "icon": "team",
+            "iconActive": "team-active",
             "iconType": "momentum",
             "navigateTo": "tpw",
             "align": "top"
@@ -1351,8 +1197,7 @@
                 "height": 19,
                 "wrapper": {
                   "title": "$I18N.tpw.widgetTitle",
-                  "id": "tpw-1",
-                  "maximizeAreaName": "app-maximize-area"
+                  "id": "tpw-1"
                 },
                 "properties": {
                   "tpwConfigs": "$STORE.agent.tpwConfigs"
@@ -1379,12 +1224,7 @@
                 "height": 19,
                 "wrapper": {
                   "title": "$I18N.qmw.recordings",
-                  "id": "qmw-1",
-                  "maximizeAreaName": "app-maximize-area"
-                },
-                "properties": {
-                  "isDarkMode": "$STORE.app.darkMode",
-                  "isLoggedIntoStation": "$STORE.app.isStationLoginSuccess"
+                  "id": "qmw-1"
                 }
               }
             }

@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../template_assets/webex75.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -26,10 +26,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -50,7 +50,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -659,7 +659,7 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Partner Name</strong></td>
-<td style="text-align: left;">Your company / partner organisation name</td>
+<td style="text-align: left;">Your company / partner organization name</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Contact Person Email</strong></td>
@@ -671,7 +671,7 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Tenant Org Name</strong></td>
-<td style="text-align: left;">The name of your WxCC tenant organisation</td>
+<td style="text-align: left;">The name of your WxCC tenant organization</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Tenant Data Center</strong></td>
@@ -689,7 +689,7 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
 <h2 id="gold-tenant-capabilities">Gold Tenant Capabilities<a class="headerlink" href="#gold-tenant-capabilities" title="Permanent link">¶</a></h2>
 <p>The Bootcamp labs require the following <strong>advanced SKUs</strong> to be provisioned and active in your Gold Tenant. These are in addition to the standard Webex Contact Center configuration detailed in the sections below.</p>
 <h3 id="ai-skus-webex-ai-agent-ai-assistant">AI SKUs — Webex AI Agent &amp; AI Assistant<a class="headerlink" href="#ai-skus-webex-ai-agent-ai-assistant" title="Permanent link">¶</a></h3>
-<p>Labs 2 and 3 are built entirely around <strong>Webex AI Agent</strong> (Autonomous) and <strong>Webex AI Assistant</strong> features. Both must be enabled in your tenant.</p>
+<p>Labs 2, 3 and 4 are built around <strong>Webex AI Agent</strong> (Autonomous) and <strong>Webex AI Assistant</strong> features. Both must be enabled in your tenant.</p>
 <p>To verify availability:</p>
 <ul>
 <li><strong>AI Agent Studio</strong>: accessible from Control Hub → Contact Center → Quick Links → <strong>Webex AI Agent</strong>. If the link is absent or access is denied, the AI Agent SKU is not provisioned.</li>
@@ -747,7 +747,7 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
 <p>To verify that MCP actions is active in your tenant, log in to the <strong>Webex AI Agent Studio</strong> platform.</p>
 </li>
 <li>
-<p>Choose an <strong>autonomous</strong> AI agent in your dashboard. (If you don´t have any, you can create a new dummy one).</p>
+<p>Choose an <strong>autonomous</strong> AI agent in your dashboard. (If you don't have any, you can create a new dummy one).</p>
 </li>
 <li>
 <p>Navigate to the Actions tab and click <strong>[+Add actions]</strong>.</p>
@@ -756,10 +756,10 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
 <p>In the Add actions pop-up, under Browse actions you should see the option  <strong>Select available</strong> (see picture).</p>
 </li>
 </ol>
-<p><strong>If you do not see this option in the </strong>Actions<strong> menu, please contact us using the instructions above.</strong></p>
+<p><strong>If you do not see this option in the <strong>Actions</strong> menu, please contact us using the instructions above.</strong></p>
 </details>
 <h3 id="campaign-manager">Campaign Manager<a class="headerlink" href="#campaign-manager" title="Permanent link">¶</a></h3>
-<p>Lab 1 requires the <strong>Webex Campaign Management</strong> add-on module to be enabled in your WxCC organisation. When this module is provisioned, you will have received an activation email similar to the one below:</p>
+<p>Lab 1 requires the <strong>Webex Campaign Management</strong> add-on module to be enabled in your WxCC organization. When this module is provisioned, you will have received an activation email similar to the one below:</p>
 <details class="info" open="open">
 <summary>Campaign Manager activation email</summary>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Subject: Native Campaign Manager tenant ready for Org name = &lt;OrgName&gt;
@@ -776,7 +776,7 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
 </details>
 <p>For partners attending the Bootcamp that do not have the Native Campaign Manager feature enabled, we have requested the provisioning of the feature in their Gold Tenant. We provided the email of one of the attendees registered for the Bootcamp. To verify availability, check whether you received the activation email above, and confirm you can log in to the Campaign Manager portal. If you cannot access Campaign Manager from the provided URL contact us following the instructions above. </p>
 <blockquote>
-<p>NOTE: If you don´t find the activation email in your Inbox, check the spam or junk folder. The email sender should be <em>Kamalakar Bayya</em></p>
+<p>NOTE: If you don't find the activation email in your Inbox, check the spam or junk folder. The email sender should be <em>Kamalakar Bayya</em></p>
 <p>NOTE: There is no cross launch link from Control Hub to the Campaign Manager portal when the feature is activated via feature-flag.</p>
 </blockquote>
 <details class="tip" open="open">
@@ -805,7 +805,7 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
 <summary>Configure Administration Privileges</summary>
 <p>Each attendee's user account in Control Hub must be configured with the following:</p>
 <ul>
-<li><strong>Contact Center licence</strong>: assign the user an <strong>Administrator</strong> entitlement. This is set under the user's <strong>Licences</strong> section in the <strong>Summary</strong> tab of their Control Hub profile.</li>
+<li><strong>Contact Center license</strong>: assign the user an <strong>Administrator</strong> entitlement. This is set under the user's <strong>Licenses</strong> section in the <strong>Summary</strong> tab of their Control Hub profile.</li>
 <li><strong>Control Hub administrator role</strong>: enable <strong>Full Admin</strong> under Administrator roles in the user profile.</li>
 <li>
 <p><strong>Webex Connect administrator role</strong>: enable at least <strong>Full Access</strong> with <strong>Decryption Access</strong> for every attendee under the <strong>Teammates</strong> page in the Webex Connect portal.</p>
@@ -822,11 +822,11 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
 <summary>Configure Contact Center Entities</summary>
 <p><strong>1 — Bootcamp Site</strong></p>
 <p>A calling <strong>Location</strong> must exist in Control Hub for the Bootcamp. Without a location, phone numbers cannot be mapped to Entry Points. A single site shared by all attendees is sufficient.</p>
-<p><strong>2 — Bootcamp Team</strong></p>
-<p>To avoid conflicts with call routing to agents, a <strong>Team per attendee</strong> is recommended.</p>
+<p><strong>2 — Attendee Teams</strong></p>
+<p>Create <strong>one Team per attendee</strong>. Each attendee uses an agent profile assigned to their own Team, so that call routing does not conflict with other attendees who may be using the same tenant.</p>
 <ul>
-<li>Assign the team to the <em>Bootcamp Site</em>.</li>
-<li>Create it as <strong>Agent Based</strong>.</li>
+<li>Assign every Team to the <em>Bootcamp Site</em>.</li>
+<li>Create each Team as <strong>Agent Based</strong>.</li>
 </ul>
 </details>
 <h3 id="telephony-setup">Telephony Setup<a class="headerlink" href="#telephony-setup" title="Permanent link">¶</a></h3>
@@ -844,15 +844,15 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
 </details>
 </details>
 <h3 id="users-setup">Users Setup<a class="headerlink" href="#users-setup" title="Permanent link">¶</a></h3>
-<p>Every attendee requires an agent user role configured in Control Hub with the correct licence and profile assignments.</p>
+<p>Every attendee requires an agent user role configured in Control Hub with the correct license and profile assignments.</p>
 <details class="webex" open="open">
 <summary>Configure Agent Users</summary>
-<p>For each attendee's agent user account, apply the following settings under <strong>Contact Center</strong> → <strong>Contact Centre Users</strong>:</p>
+<p>For each attendee's agent user account, apply the following settings under <strong>Contact Center</strong> → <strong>Contact Center Users</strong>:</p>
 <ul>
 <li><strong>User Profile</strong>: assign a <strong>Premium Agent</strong> user profile.</li>
 <li><strong>Contact Center slider</strong>: enabled.</li>
 <li><strong>Site</strong>: assign the <em>Bootcamp Site</em>.</li>
-<li><strong>Teams</strong>: assign the <em>Bootcamp Team</em> (both agent and supervisor users must be assigned to the same team).</li>
+<li><strong>Teams</strong>: assign the attendee's own Team (one Team per attendee).</li>
 <li><strong>Desktop profile</strong>: assign an Agent profile.</li>
 <li><strong>Multimedia profile</strong>: assign <code>Default_Multimedia_Profile</code> (or equivalent).</li>
 </ul>
@@ -869,7 +869,7 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
 <ul>
 <li>
 <p>Confirm <strong>Digital Channels</strong> are enabled in your Gold Tenant.</p>
-<p><code>Navigate to: Control Hub -&gt; Contact Center -&gt; Tenant Settings -&gt; General and verify **Digital Channel* service is enabled with **Webex Connect**</code></p>
+<p><code>Navigate to: Control Hub -&gt; Contact Center -&gt; Tenant Settings -&gt; General and verify the Digital Channel service is enabled with Webex Connect</code></p>
 </li>
 <li>
 <p>Confirm the <strong>Real-Time media service</strong> is configured as the <strong>Voice media platform</strong>. This is mandatory for <strong>WebRTC</strong> and <strong>Cisco Cloud Text-to-Speech</strong> to function correctly.</p>
@@ -880,7 +880,7 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
 <ul>
 <li>
 <p>Enable the <strong>End Call</strong> button in the Agent Desktop to allow agents to terminate calls from the desktop.</p>
-<p><code>Navigate to: Control Hub → Contact Center → Tenant Settigs -&gt; Desktop → Voice Features -&gt; Enable End Call → Save</code></p>
+<p><code>Navigate to: Control Hub → Contact Center → Tenant Settings -&gt; Desktop → Voice Features -&gt; Enable End Call → Save</code></p>
 </li>
 </ul>
 </details>
@@ -942,10 +942,10 @@ Over two days, you will implement a complete, real-world use case end-to-end in 
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.indexesmkd", "navigation.instant", "navigation.top", "navigation.footer", "search.suggest", "content.code.copy", "toc.follow", "toc.integrate"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.indexesmkd", "navigation.instant", "navigation.top", "navigation.footer", "search.suggest", "content.code.copy", "toc.follow", "toc.integrate"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../template_assets/js/newLoad.js"></script>
       

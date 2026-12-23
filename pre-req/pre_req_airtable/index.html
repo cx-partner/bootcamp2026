@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../template_assets/webex75.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -28,10 +28,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -972,7 +972,7 @@
 </ul>
 <p>The relationships are the following: </p>
 <ul>
-<li><strong>Customers ↔ Transactions ↔ FraudCases</strong> — a one-to-many relationship tracking account activity and fraudulent transacions.</li>
+<li><strong>Customers ↔ Transactions ↔ FraudCases</strong> — a one-to-many relationship tracking account activity and fraudulent transactions.</li>
 <li><strong>Customers ↔ Investment ↔ Positions</strong> — a two-level hierarchy linking customers to their investment accounts and individual stock positions.</li>
 </ul>
 <hr>
@@ -989,15 +989,15 @@
         string  PhoneNumber     "Long Text"
         number  Balance         "Currency"
         date    MaturityDate    "Date"
-        number  CashBackBalance "Currency"
+        number  CashbackBalance "Currency"
         email   Email           "Email"
         string  Address         "Long Text"
         string  RewardsTier     "Single Select: Basic | Standard | Elite"
-        string  CreditCard      "Single Select: Travel Rewards | Standard Cashback | Platinum"
+        string  CreditCard      "Single Select: Travel Rewards Card | Standard Cashback | Platinum Card"
     }
 
     TRANSACTIONS {
-        number  TransactionID   PK "Long Text"
+        number  TransactionID   PK "Auto number"
         string  CustomerID      FK "Link → Customers"
         string  FirstName           "Lookup → Customers.FirstName"
         string  LastName            "Lookup → Customers.LastName"
@@ -1010,7 +1010,7 @@
     FRAUDCASES {
         string  CaseID          PK "Single Line Text"
         string  CustomerID      FK "Link → Customers"
-        string  TransactionID   FK "Link → Transactions"
+        string  Transactions     FK "Link → Transactions"
         number  Amount              "Lookup → Transactions.Amount"
         string  Vendor              "Lookup → Transactions.Vendor"
         string  City                "Lookup → Transactions.City"
@@ -1023,7 +1023,7 @@
         string  FirstName           "Lookup → Customers.FirstName"
         string  LastName            "Lookup → Customers.LastName"
         number  Total_Investment_Balance "Rollup → SUM(Positions.PositionValue)"
-        string  Risk_Tolerance      "Single Select: Low | Medium | High"
+        string  Risk_Tolerance      "Long Text"
         string  Preferred_Sector    "Single Select: Tech | Finance | Retail | Entertainment"
     }
 
@@ -1045,11 +1045,11 @@
 <hr>
 <h3 id="relationship-overview-diagram">Relationship Overview Diagram<a class="headerlink" href="#relationship-overview-diagram" title="Permanent link">¶</a></h3>
 <pre class="mermaid"><code>flowchart TD
-    C["🧑 CUSTOMERS\n─────────────────\nCustomerID 🔑\nFirstName / LastName\nPIN · DOB · SSN\nPhoneNumber · Email\nBalance · MaturityDate\nCashBackBalance · Address\nRewardsTier · CreditCard"]
+    C["🧑 CUSTOMERS\n─────────────────\nCustomerID 🔑\nFirstName / LastName\nPIN · DOB · SSN\nPhoneNumber · Email\nBalance · MaturityDate\nCashbackBalance · Address\nRewardsTier · CreditCard"]
 
     T["💳 TRANSACTIONS\n─────────────────\nTransactionID 🔑\nCustomerID 🔗\nFirstName · LastName ⬡\nAmount · Vendor\nCity · Date"]
 
-    F["🚨 FRAUDCASES\n─────────────────\nCaseID 🔑\nCustomerID 🔗\TransactionID 🔗\nAmount · Vendor · City ⬡\nStatus"]
+    F["🚨 FRAUDCASES\n─────────────────\nCaseID 🔑\nCustomerID 🔗\nTransactions 🔗\nAmount · Vendor · City ⬡\nStatus"]
 
     I["📈 INVESTMENT\n─────────────────\nInvestment_Acct 🔑\nCustomerID 🔗\nFirstName · LastName ⬡\nTotal_Investment_Balance Σ\nRisk_Tolerance\nPreferred_Sector"]
 
@@ -1058,7 +1058,7 @@
     C -- "1 : N\n(Transactions link)" --&gt; T
     T -- "1 : 1\n(FraudCases link)" --&gt; F
     C -- "1 : N\n(FraudCases link)" --&gt; F
-    C -- "1 : N\n(Investment link)" --&gt; I
+    C -- "1 : N\n(InvestmentAccount link)" --&gt; I
     I -- "1 : N\n(Positions link)\nRollup → Total_Investment_Balance" --&gt; P
 
     style C fill:#164D90,color:#fff,stroke:#0A58CA
@@ -1126,7 +1126,7 @@
 <td style="text-align: left;">The date the debt matures. Used to communicate urgency during the debt collection call.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>CashBackBalance</code></td>
+<td style="text-align: left;"><code>CashbackBalance</code></td>
 <td style="text-align: left;">Currency</td>
 <td style="text-align: left;">Accumulated cashback reward balance. Provided on request via <code>fetch_balance</code>.</td>
 </tr>
@@ -1143,12 +1143,12 @@
 <tr>
 <td style="text-align: left;"><code>RewardsTier</code></td>
 <td style="text-align: left;">Single Select</td>
-<td style="text-align: left;">Rewards programme tier: <strong>Basic</strong>, <strong>Standard</strong>, or <strong>Elite</strong>.</td>
+<td style="text-align: left;">Rewards program tier: <strong>Basic</strong>, <strong>Standard</strong>, or <strong>Elite</strong>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>CreditCard</code></td>
 <td style="text-align: left;">Single Select</td>
-<td style="text-align: left;">Card type held by the customer: <strong>Travel Rewards</strong>, <strong>Standard Cashback</strong>, or <strong>Platinum</strong>.</td>
+<td style="text-align: left;">Card type held by the customer: <strong>Travel Rewards Card</strong>, <strong>Standard Cashback</strong>, or <strong>Platinum Card</strong>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>Transactions</code></td>
@@ -1161,7 +1161,7 @@
 <td style="text-align: left;">Linked records in the <strong>FraudCases</strong> table. One customer → many fraud cases.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>Investment</code></td>
+<td style="text-align: left;"><code>InvestmentAccount</code></td>
 <td style="text-align: left;">Link</td>
 <td style="text-align: left;">Linked records in the <strong>Investment</strong> table. One customer → many investment accounts.</td>
 </tr>
@@ -1183,8 +1183,8 @@
 <tbody>
 <tr>
 <td style="text-align: left;"><code>TransactionID</code></td>
-<td style="text-align: left;">Long Text</td>
-<td style="text-align: left;"><strong>Primary key.</strong> Unique identifier for each transaction.</td>
+<td style="text-align: left;">Autonumber</td>
+<td style="text-align: left;"><strong>Primary key.</strong> Unique identifier for each transaction, generated automatically by Airtable.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>CustomerID</code></td>
@@ -1232,7 +1232,7 @@
 <hr>
 <details class="info" open="open">
 <summary>FraudCases</summary>
-<p>Records logged fraud casess for contested card transactions associated with a customer account. </p>
+<p>Records logged fraud cases for contested card transactions associated with a customer account. </p>
 <table>
 <thead>
 <tr>
@@ -1253,7 +1253,7 @@
 <td style="text-align: left;"><strong>Foreign key.</strong> Links this fraud case to the parent customer record.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>TransactionID</code></td>
+<td style="text-align: left;"><code>Transactions</code></td>
 <td style="text-align: left;">Link → Transactions</td>
 <td style="text-align: left;"><strong>Foreign key.</strong> Links this fraud case to the contested transaction.</td>
 </tr>
@@ -1320,8 +1320,8 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>Risk_Tolerance</code></td>
-<td style="text-align: left;">Single Select</td>
-<td style="text-align: left;">Investment risk profile: <strong>Low</strong>, <strong>Medium</strong>, or <strong>High</strong>. Used to tailor investment-related conversations.</td>
+<td style="text-align: left;">Long Text</td>
+<td style="text-align: left;">Investment risk profile, for example <code>Low</code>, <code>Medium</code> or <code>High</code>. Used to tailor investment-related conversations.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>Preferred_Sector</code></td>
@@ -1440,7 +1440,7 @@
 </table>
 <hr>
 <h3 id="airtable-api-usage-in-the-bootcamp">Airtable API Usage in the Bootcamp<a class="headerlink" href="#airtable-api-usage-in-the-bootcamp" title="Permanent link">¶</a></h3>
-<p>During the Bootocamp, you will create a number of action flows that will enable the interaction with this Airtable base via the REST API. Some examples below:</p>
+<p>During the Bootcamp, you will create a number of action flows that will enable the interaction with this Airtable base via the REST API. Some examples below:</p>
 <table>
 <thead>
 <tr>
@@ -1495,7 +1495,7 @@ Personal Access Tokens are created at <a href="https://airtable.com/create/token
 </ul>
 <hr>
 <h2 id="build-your-airtable-base">Build your Airtable base<a class="headerlink" href="#build-your-airtable-base" title="Permanent link">¶</a></h2>
-<p>Let´s start building your Airtable Base</p>
+<p>Let's start building your Airtable Base</p>
 <details class="webex" open="open">
 <summary>Create your free account in Airtable</summary>
 <p><strong>You can skip this step if you have already an account</strong>.</p>
@@ -1528,7 +1528,7 @@ workbook or a relational database, but with a more visual and user-friendly inte
 </details>
 <p>Click on the "+" sign besides the "All workspaces"</p>
 <p>In the next window, give your Workspace a name. Say "WxCC Bootcamp".
-Then click on <strong>[+ Create]</strong> and in the next dialogue select <strong>Build an app on your own</strong>. Your are now ready to create your Base. </p>
+Then click on <strong>[+ Create]</strong> and in the next dialogue select <strong>Build an app on your own</strong>. You are now ready to create your Base. </p>
 </details>
 <h3 id="create-your-bootcamp-base">Create your <strong>Bootcamp Base</strong><a class="headerlink" href="#create-your-bootcamp-base" title="Permanent link">¶</a></h3>
 <details class="gif inline end" open="open">
@@ -1537,13 +1537,13 @@ Then click on <strong>[+ Create]</strong> and in the next dialogue select <stron
 <a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="../assets/airtable6.gif" data-title="Create Base" data-desc-position="top"><img alt="Create Base" src="../assets/airtable6.gif"></a>
 </figure><p></p>
 </details>
-<p>Let´s build our base. After the previous step, you land into an empty grid view.</p>
-<p>First, give it a name, changing the "Untitled Base" into a meaningful name: "Webex Bank". For that, click in the "Untitle Base" and provide the new name. </p>
+<p>Let's build our base. After the previous step, you land into an empty grid view.</p>
+<p>First, give it a name, changing the "Untitled Base" into a meaningful name: "Webex Bank". For that, click in the "Untitled Base" and provide the new name. </p>
 <p>Next we will need to create four tables for our Webex Bank: <strong>Customers</strong>, <strong>Transactions</strong>, <strong>Investment</strong> and <strong>Positions</strong>. We will proceed the same way for all of them: </p>
 <ol>
 <li>Import a csv file with the table template</li>
 <li>Rename the table</li>
-<li>Change the field types to the appropiate ones (the export to csv and import process converts all field types into simple data types and removes some complex types)</li>
+<li>Change the field types to the appropriate ones (the export to csv and import process converts all field types into simple data types and removes some complex types)</li>
 </ol>
 <h3 id="create-the-customers-table">Create the <strong>Customers</strong> table<a class="headerlink" href="#create-the-customers-table" title="Permanent link">¶</a></h3>
 <details class="webex" open="open">
@@ -1609,7 +1609,7 @@ Then click on <strong>[+ Create]</strong> and in the next dialogue select <stron
 <p>Change the name of the Imported table to <strong>Customers</strong>: click on the chevron <code>v</code> besides the <strong>Imported table</strong> table name  and select <em>Rename table</em>. Type <strong>Customers</strong> and click <strong>[Save]</strong></p>
 </li>
 <li>
-<p>Make sure the Date type fields have a proper date configuration (<strong>DOB</strong> and <strong>MaturityDate</strong>). Click  the chevron in the field, select <strong>Edit field</strong> and under <strong>Date format</strong> select <em>Local</em> and make sure the <strong>include time* option is deactivated. Click </strong>[Save]*</p>
+<p>Make sure the Date type fields have a proper date configuration (<strong>DOB</strong> and <strong>MaturityDate</strong>). Click  the chevron in the field, select <strong>Edit field</strong> and under <strong>Date format</strong> select <em>Local</em> and make sure the *<em>include time</em> option is deactivated. Click *<em>[Save]</em></p>
 </li>
 <li>
 <p>Now populate the values for the <em>Single select</em> field types: </p>
@@ -1677,7 +1677,12 @@ Then click on <strong>[+ Create]</strong> and in the next dialogue select <stron
 </ol>
 <p>We still need to adjust a few fields: </p>
 <ul>
-<li>In the <strong>CustomerID</strong> field, click the chevron, select <strong>Edit field</strong> and change the type to <em>Link to another record</em>. From the existing tables list, select <strong>Customers</strong> and click <strong>[Save]</strong>.<ul>
+<li>
+<p>In the <strong>TransactionID</strong> field, click the chevron, select <strong>Edit field</strong> and change the type to <em>Autonumber</em>. Click <strong>[Save]</strong>. Airtable now generates the transaction numbers automatically.</p>
+</li>
+<li>
+<p>In the <strong>CustomerID</strong> field, click the chevron, select <strong>Edit field</strong> and change the type to <em>Link to another record</em>. From the existing tables list, select <strong>Customers</strong> and click <strong>[Save]</strong>.</p>
+<ul>
 <li>In the next dialogue window, select the fields we want to import from the <strong>Customers</strong> table: <strong>FirstName</strong> and <strong>LastName</strong>. Click <strong>[Add 2 fields]</strong>. This will create two new columns in your table.</li>
 </ul>
 </li>
@@ -1686,7 +1691,7 @@ Then click on <strong>[+ Create]</strong> and in the next dialogue select <stron
 <details class="example" open="open">
 <summary>Example population</summary>
 <p>To complete the example population, add the transaction to the customer profile: </p>
-<p>In the <strong>Customers</strong> table, click the <code>+</code>symbol in the <em>Transactions</em> empty cell of the customer record and add the <em>TRAN-001</em> to the customer record. </p>
+<p>In the <strong>Customers</strong> table, click the <code>+</code>symbol in the <em>Transactions</em> empty cell of the customer record and add the first transaction (<em>TransactionID</em> <strong>1</strong>) to the customer record. </p>
 <p>If you come back to the <strong>Transactions</strong> table, you will see the CustomerID, the FirstName and the LastName of the customer populated in the transaction record. </p>
 </details>
 <p>Your <strong>Transactions</strong> table is now ready.</p>
@@ -1738,7 +1743,7 @@ Then click on <strong>[+ Create]</strong> and in the next dialogue select <stron
 </ul>
 </li>
 <li>
-<p>In the <strong>TransactionID</strong> field, click the chevron, select <strong>Edit field</strong> and change the type to <em>Link to another record</em>. From the existing tables list, select <strong>Transactions</strong> and click <strong>[Save]</strong>.</p>
+<p>In the <strong>Transactions</strong> field, click the chevron, select <strong>Edit field</strong> and change the type to <em>Link to another record</em>. From the existing tables list, select <strong>Transactions</strong> and click <strong>[Save]</strong>.</p>
 <ul>
 <li>In the next dialogue window, select the fields we want to import from the <strong>Transactions</strong> table: <strong>Amount</strong>, <strong>Vendor</strong> and <strong>City</strong>. Click <strong>[Add 3 fields]</strong>. This will create three new columns in your table.</li>
 </ul>
@@ -1760,7 +1765,7 @@ Then click on <strong>[+ Create]</strong> and in the next dialogue select <stron
 <p>To complete the example population, add the customer and the transaction to the fraud case: </p>
 <p>In the <strong>Customers</strong> table, click the <code>+</code>symbol in the <em>FraudCases</em> empty cell of the customer record and add the <em>805615</em> to the customer record. </p>
 <p>Proceed the same in the <strong>Transactions</strong> table. </p>
-<p>If you come back to the <strong>FraudCases</strong> table, you will see the CustomerID, the TransactionID and the imported Ammount, Vendor and City values populated in the fraud case record. </p>
+<p>If you come back to the <strong>FraudCases</strong> table, you will see the CustomerID, the Transactions link and the imported Amount, Vendor and City values populated in the fraud case record. </p>
 </details>
 <p>Your <strong>FraudCase</strong> table is now ready.</p>
 </details>
@@ -1790,7 +1795,7 @@ Then click on <strong>[+ Create]</strong> and in the next dialogue select <stron
 <tbody>
 <tr>
 <td style="text-align: left;">Risk_Tolerance</td>
-<td style="text-align: left;"><code>Single select</code></td>
+<td style="text-align: left;"><code>Long text</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Preferred_Sector</td>
@@ -1816,11 +1821,7 @@ This will keep both tables connected and consistent. You will see in your Custom
 </ul>
 </li>
 <li>
-<p>In the <strong>Risk_Tolerance</strong> field, click the chevron to edit the field and then click <strong>+ Add option</strong> to add the following options: </p>
-<p><br><copy>Low</copy>
-<br><copy>Medium</copy>
-<br><copy>High</copy></p>
-<p>Select <em>Medium</em> as the <strong>Default</strong> value and click <strong>[Save]</strong></p>
+<p>In the <strong>Customers</strong> table, rename that new <strong>Investment</strong> field to <strong>InvestmentAccount</strong>: click the chevron besides the field name, select <strong>Edit field</strong>, change the name to <copy>InvestmentAccount</copy> and click <strong>[Save]</strong>. The labs refer to this link field by that name.</p>
 </li>
 <li>
 <p>In the <strong>Preferred_Sector</strong> field, click the chevron to edit the field and then click <strong>+ Add option</strong> to add the following options: </p>
@@ -1869,7 +1870,7 @@ This will keep both tables connected and consistent. You will see in your Custom
 <p>This will keep both tables connected and consistent. You will see in your <strong>Investment</strong> table a new field called <strong>Positions</strong> that contains links to all the investment positions associated to the investment account.</p>
 </li>
 <li>
-<p>In the <strong>Position Value</strong> field, change the field data type to <em>Formula</em>. Then, set the <strong>Formula</strong> to: </p>
+<p>In the <strong>Position_Value</strong> field, change the field data type to <em>Formula</em>. Then, set the <strong>Formula</strong> to: </p>
 <p></p><div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{Current_Price} * {Quantity}
 </span></code></pre></div>
 If you are asked for confirmation, <strong>[Confirm change]</strong><p></p>
@@ -1879,7 +1880,7 @@ If you are asked for confirmation, <strong>[Confirm change]</strong><p></p>
 <p>Now you need to come back to your <strong>Investment</strong> table to complete the configuration of the pending field data types. </p>
 <ul>
 <li>
-<p>Edit the <strong>Total_Investment_Balance</strong> field and change the data type to <em>Rollup</em>. In the <strong>rollup source</strong> field, select the field <strong>Positions</strong>, and in the <strong>Positions field you want to roll up</strong> option, select the field <strong>Position Value</strong>. </p>
+<p>Edit the <strong>Total_Investment_Balance</strong> field and change the data type to <em>Rollup</em>. In the <strong>rollup source</strong> field, select the field <strong>Positions</strong>, and in the <strong>Positions field you want to roll up</strong> option, select the field <strong>Position_Value</strong>. </p>
 <ul>
 <li>Leave the <strong>Aggregation formula</strong> at the end as <code>SUM(values)</code>. This field calculates the total value of all the investment positions of the customer. </li>
 </ul>
@@ -1890,12 +1891,12 @@ If you are asked for confirmation, <strong>[Confirm change]</strong><p></p>
 <details class="example" open="open">
 <summary>Example population</summary>
 <p>To complete the example population in your Investments and Positions tables, you must link the positions to the investment account: </p>
-<p>In the <strong>Investment</strong> table, click the <code>+</code>symbol in the <em>Positions</em> empty cell of the investment record and add the <em>POS-001</em> to the investment record. Repeate the process and add <em>POS-002</em>. </p>
+<p>In the <strong>Investment</strong> table, click the <code>+</code>symbol in the <em>Positions</em> empty cell of the investment record and add the <em>POS-001</em> to the investment record. Repeat the process and add <em>POS-002</em>. </p>
 <p>You will see now those two positions linked to the investment record in the <strong>Positions</strong> field and the <strong>Total_Investment_Balance</strong> value updated. </p>
-<p>In the <strong>Positions</strong> table, you will see the <strong>Investment_Acc</strong> field updated with the investment record linked to every position. </p>
+<p>In the <strong>Positions</strong> table, you will see the <strong>Investment_Acct</strong> field updated with the investment record linked to every position. </p>
 </details>
 </details>
-<p>Your Airtable Base is now ready for the Bootcamp!!! Let´s now setup the API that will allow you to access your data from your flows.</p>
+<p>Your Airtable Base is now ready for the Bootcamp!!! Let's now setup the API that will allow you to access your data from your flows.</p>
 <h2 id="setting-up-your-airtable-api">Setting up your Airtable API<a class="headerlink" href="#setting-up-your-airtable-api" title="Permanent link">¶</a></h2>
 <p>Airtable's API uses token-based authentication, allowing users to
 authenticate API requests by inputting their tokens into the HTTP
@@ -1995,7 +1996,7 @@ on "Create token".</li>
 </li>
 <li>
 <p>{{tableId}} -- The unique identity of the table. (e.g., tblABCDsGD34DS49J2). The tableId can be replaced by the
-{{tableName}}. If the table name contains spaces or special characters, it should be <strong>URL-encoded</strong> (e.g., My%20Table). To avoid formatting issues, we recommend you to use {{tableld}}</p>
+{{tableName}}. If the table name contains spaces or special characters, it should be <strong>URL-encoded</strong> (e.g., My%20Table). To avoid formatting issues, we recommend you to use {{tableId}}</p>
 </li>
 </ul>
 <details class="inline end" open="open">
@@ -2602,10 +2603,10 @@ on "Create token".</li>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.indexesmkd", "navigation.instant", "navigation.top", "navigation.footer", "search.suggest", "content.code.copy", "toc.follow", "toc.integrate"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.indexesmkd", "navigation.instant", "navigation.top", "navigation.footer", "search.suggest", "content.code.copy", "toc.follow", "toc.integrate"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../template_assets/js/newLoad.js"></script>
       
