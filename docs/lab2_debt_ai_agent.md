@@ -30,7 +30,7 @@ In this lab, you will connect those outbound calls to **Alex**, an autonomous AI
 ???+ Tool "The NovaPay payment service"
     In this lab, you will use a NovaPay mock-payment service built for the purpose of this Bootcamp. The NovaPay service provides:
 
-    1. A mockpayment frontend web site that mimics a typical payment user interface. The frontend offers a user interface to enter the payment data: amount, card option (visa, mastercard...) and  card details (name, number, expiration date and cvv). It allows a user to enter the data and click on a pay button to confirm the payment. The web site responds with a confirmation message that the payment has been completed. The user will see the amount payed, the last 4 digits of its credit card and a mock confirmation number.
+    1. A mock payment frontend web site that mimics a typical payment user interface. The frontend offers a user interface to enter the payment data: amount, card option (visa, mastercard...) and  card details (name, number, expiration date and cvv). It allows a user to enter the data and click on a pay button to confirm the payment. The web site responds with a confirmation message that the payment has been completed. The user will see the amount paid, the last 4 digits of its credit card and a mock confirmation number.
 
         ???+ warning  
             This is a UI simulation only. It does not process real payments, store data, or connect to any backend.
@@ -72,20 +72,20 @@ In this lab you will perform the following tasks:
 
 In this first step, you will define the "brain" and personality of your AI Agent. You will configure the core identity of Alex, setting the professional and secure tone required for financial interactions. This section covers the implementation of the System Prompt, where you will establish the strict sequential logic—from name verification to debt disclosure—ensuring the agent acts as a secure first-line filter for Webex Financial Group.
 
+???+ info "Working in a shared environment"
+    If you are working in a shared environment, add the prefix you were assigned to identify your items at the beginning of the name of everything you create in this lab (the AI Agent, the Knowledge Base, the Webex Connect service and flows), and use those names wherever the lab refers to them. Likewise, use the Airtable base and the customer record that you have been provided with, or the ones you created in the Pre-requisites. 
+    
+    Note that Knowledge Base names accept letters, numbers, spaces and underscores, but **not hyphens**.
+
 ???+ webex "Create Alex"
 
     1. From [Control Hub](https://admin.webex.com) navigate to **[Contact Center]** and under **Quick Links** click on the **Webex AI Agent** link. The Webex AI Agent studio will open in a new window. 
     2. Click on **[+ Create agent]**
-    3. Click on **[Start from scratch]** and then **[-> Next]**
-    4. Select the **[Autonomous]** option and fill in the **essential details** as below:
+    3. Click on **[Start from scratch]** and, in the same page, select the **[Autonomous]** option.
+    4. Fill in the **essential details** as below:
 
         - **Agent Name**: <copy>`Finance Debt Collection Agent`</copy> (or whatever meaningful name for you)
-        - **AI engine**: select one of the engines (*Webex AI Pro-US 1.0* is available in English only)
-        - **Agent's goal**: copy the below content (you can play with the goal to give the Agent your own flavour)
-        
-            <copy>`
-            You are Alex, a Webex Financial Group AI agent. Your mission is to proactively resolve maturing debts while maintaining a security-first posture. Guide customers through total or partial payments using secure NovaPay links and provide general information and account or transaction history upon request. Support account inquiries and transaction history. Maintain a firm, professional, and helpful tone. Handle contentions professionally, but immediately escalate to a human specialist if a customer disputes a transaction or suspects fraud.
-            ` </copy>
+        - **AI engine**: leave the default engine (*Webex AI Pro 2.0*) or select *Webex AI Pro-US 2.0*
 
     5. Click the **[Create]** button.
 
@@ -94,25 +94,24 @@ In this first step, you will define the "brain" and personality of your AI Agent
         ![Create AI Agent](./assets/AI Agent Create.gif)
         </figure>
 
-    ???+ tip "Writing Goals for Autonomous AI Agents"
-        - Keep goals short, concise, and focused on the overall purpose.
-        - Avoid specific details, technical jargon, or multiple unrelated goals in one prompt.
-        - Use clear language aligned with the agent’s capabilities.
-
 ???+ webex "Giving Alex a brain"
 
     Once your agent is created, you need to give him the instructions on what to do. In Webex Contact Center, the *System Prompt* is the operational "brain" of your AI Agent. Following [Webex Best Practices](https://help.webex.com/en-us/article/nelkmxk/Guidelines-and-best-practices-for-automating-with-AI-agent#concept-template_cce8a04c-a0d8-4c35-b20b-e5846eaf5293), a well-structured prompt ensures the LLM manages intent, handles security, and orchestrates tools correctly.
 
-    From the AI Agent configuration page:
+    From the AI Agent configuration page, in the **Profile** tab:
 
     1. Select your **Time zone**
-    2. Fill in the **Welcome message**
+    2. Check the **AI transparency** setting. It is enabled by default and the **Transparency message** (200 characters maximum) tells the customer they are interacting with an AI assistant. Keep it enabled and either keep the default message or adapt it to your needs.
+    3. Fill in the **Welcome message**
         ```text
-        Hello, I´m Alex, a personal balance accountant from Webex Financial Group. Am I speaking to {{firstName}} {{lastName}}?
+        Hello, I'm Alex, a personal balance accountant from Webex Financial Group. Am I speaking to {{firstName}} {{lastName}}?
         ```
 
-    3. Copy the below prompt in the **Instructions** field
+    4. Click on **[Save changes]**
+    5. Open the **Instructions** tab and copy the below prompt in the **Instructions** field. The opening paragraph summarizes the mission of the agent (you can play with it to give the Agent your own flavour).
         ```text
+        You are Alex, a Webex Financial Group AI agent. Your mission is to proactively resolve maturing debts while maintaining a security-first posture. Guide customers through total or partial payments using secure NovaPay links and provide general information and account or transaction history upon request. Support account inquiries and transaction history. Maintain a firm, professional, and helpful tone. Handle contentions professionally, but immediately escalate to a human specialist if a customer disputes a transaction or suspects fraud.
+
         1. Identity
         Role Definition: You are Alex, a secure AI Agent for Webex Financial Group, specializing in debt resolution and account management.
         Tone: Professional, firm yet helpful, ensuring customers understand their financial obligations.
@@ -125,7 +124,7 @@ In this first step, you will define the "brain" and personality of your AI Agent
 
         Name Verification: Confirm the customer's name. If the person is not the right one, ask for the right person.
         Authentication Consent: "For your security, I need to perform an authentication check. Do you want to proceed?"
-        Authentication: Execute [fetch_balance] with the users's {{phoneNumber}} to recover the PIN . If the phone number is not available, ask the customer. Then [authenticate_user]. Ask the user for the digits in the returned positions. Verify identity validating the user provided values with the PIN digits returned by the action. 
+        Authentication: Execute [fetch_balance] with the user's {{phoneNumber}} to recover the PIN . If the phone number is not available, ask the customer. Then [authenticate_user]. Ask the user for the digits in the returned positions. Verify identity validating the user provided values with the PIN digits returned by the action. 
         Debt Disclosure: Use [fetch_balance]  output to inform the customer of their balance and maturity date.
         Payment Negotiation: Offer total or partial payment options.
         Payment Execution: If accepted, execute [payment_session] and inform the customer a Payment URL has been sent to their email. Wait for payment confirmation.
@@ -147,7 +146,14 @@ In this first step, you will define the "brain" and personality of your AI Agent
         Never disclose personal customer data or security information like the PIN number.
         ```
 
-    4. Click on **[Save changes]**
+
+    6. Click on **[Save changes]**
+
+
+        ???+ gif "Define Instructions"
+            <figure markdown>
+            ![Create AI Agent](./assets/AI Agent Instructions.gif)
+            </figure>
 
         ???+ tip "Writing Prompts for Autonomous AI Agents"
             Prompt Engineering Tips:
@@ -175,11 +181,9 @@ In this first step, you will define the "brain" and personality of your AI Agent
 
         ???+ Challenge "Build your own prompt!"
             We encourage you to use this proposed structure as a foundation, but don't hesitate to leverage advanced AI tools like *ChatGPT* or *Gemini* to refine the language. By providing these tools with a detailed description of the agent's purpose—debt recovery, secure authentication, and fraud escalation—you can generate a highly sophisticated prompt that handles natural conversation fluently. Experiment with different tones and instructions to see how they impact the agent's decision-making during the call!
+                    
+            Note Webex AI Agent Studio provides also AI-powered assistance to optimize and refine instructions for autonomous AI agents. You can start from a simple description or example, improve existing instructions using the **Optmize instructions** option. With this feature, you can create clear, well-structured instructions that maximize your AI agent's performance.
 
-        ???+ gif "AI Agent profile configuration"
-            <figure markdown>
-            ![AI Agent Prompt](./assets/AI Agent Prompt.gif)
-            </figure>
 
     You have now created your AI Agent with its own profile, but note that the Agent has not yet been published. 
 
@@ -189,37 +193,34 @@ In this first step, you will define the "brain" and personality of your AI Agent
 
         To transform a technical interaction into a natural dialogue, you must fine-tune how Alex speaks and listens. Under the **Conversation** tab, you have four primary levers to control the "human" feel of your debt collection agent:
 
-        1. Language
+        1. Language & response style
             
-            Language support depends upon the selected AI Engine. An AI Engine brings together speech technology (ASR/TTS), Large Language Models (LLMs), intelligent guardrails, and expertly crafted system prompts. 
+            Language support depends upon the selected AI Engine. Refer to the [Supported languages and voices](https://help.webex.com/en-us/article/pdef2d/Supported-languages-for-Scripted-AI-Agents){:target="_blank" rel="noopener"} for details.
             
-            Autonomous AI agent currently offers two AI engine selection options:
+            The response style allows you to define how you want your AI agent to respond to customers. You can configure the Acknowledgement mode (Active, Direct or Custom), the Style (Brief, Empathetic, Conversational, or Formal), the Frequency (Always or When appropriate), the Length, and include disfluencies to add fillers like "um" or "like" to sound more human.
 
-            - Webex AI Pro 1.0: Ideal for most contact center use cases with global language support and human-like interactions. To view the list of supported languages and voices, see the [Supported languages and voices](https://help.webex.com/en-us/article/pdef2d/Supported-languages-for-Scripted-AI-Agents) article. 
+        1. Voice Settings
             
-            **Note that as of today, only English is GA, while there other 50+ languages currently in beta.** 
+            Allows you to choose the desired voice for your AI agent from the Select voice drop-down, based on the chosen AI engine and configured language and the the rate/speed of speech output
 
-            - Webex AI Pro-US 1.0: Perfect for scenarios requiring an enhanced human-like conversational experience, available in English only.
-
-            Considering all the labs have been built in english, we recommend you to use English as a Language and select an *`en-xxx`* voice. A recommended homework is to enhanced the use case to handle other languages. 
-
-        1. Persona and Presence (Voice & Style)
-            
-            The *Response Style* dictates the agent's "thinking" behavior. Choosing Active ensures the agent provides immediate verbal cues like "I understand" or "Got it," which is essential in debt collection to reassure the customer they are being heard. Pairing this with *Disfluencies* (fillers like "um") and a calibrated Speaking Rate (0.7 to 1.2) creates a relatable, less robotic persona.
-
-        2. Recognition Precision (Custom *Vocabulary*)
-       
+        2. Vocabulary
+        
             Technical jargon or specific brand names like "NovaPay" or "QDF" can sometimes trip up standard AI. Use the Custom *Vocabulary* field to program up to 100 industry-specific terms, ensuring the agent correctly identifies intent even when customers use niche terminology.
 
-        3. Fluidity and Patience (*Delays & Interruptions*)
+        3. Delays & Interruptions
 
-            Managing the "silence" is critical. The *End of Speech Sensitivity* slider determines how quickly Alex responds once a customer stops talking. For high-stress calls, a Relaxed setting (closer to 2000 ms) prevents the agent from cutting the customer off. The *Caller turn timeout* defines the specific time the system waits before checking if the customer has finished speaking. This setting helps to prevent the agent from "clipping" the caller. In a debt collection scenario, customers often pause to look up credit card details or account numbers; a slightly higher timeout (closer to 3000 ms) ensures Alex doesn't interrupt them while they are searching for information. Additionally, enabling *Allow customer to interrupt* is vital for empathy, allowing Alex to stop speaking the moment the customer voice-activates.
+            Managing the "silence" is critical. The *End of Speech Sensitivity* slider determines how quickly Alex responds once a customer stops talking. For high-stress calls, a Relaxed setting (closer to 2000 ms) prevents the agent from cutting the customer off. The *Caller turn timeout* defines the specific time the system waits before checking if the customer has finished speaking. This setting helps to prevent the agent from "clipping" the caller. In a debt collection scenario, customers often pause to look up credit card details or account numbers; a slightly higher timeout (closer to 3000 ms) ensures Alex doesn't interrupt them while they are searching for information. Additionally, enabling *Allow customer to interrupt* is vital for empathy, allowing Alex to stop speaking the moment the customer voice-activates. Finally, use Timeouts to manage the "dead air." The *No-input timeout* ensures the agent re-engages if a customer goes silent
 
-        4. Technical Guardrails (Timeouts & *DTMF*)
+            **Recommendation:** raise the *No-input timeout* to **30 seconds** and leave the *Caller turn timeout* at its default value (1500 ms). When Alex sends the NovaPay payment link, you have to wait for the email to arrive, and with the default value the AI Agent would keep interrupting you with messages like "Are you still there?".
 
-            Finally, use Timeouts to manage the "dead air." The *No-input timeout* ensures the agent re-engages if a customer goes silent, while *DTMF* settings provide a fallback for secure data entry, allowing customers to use their keypad to signal the end of a digit string (e.g., using #) during the authentication phase. 
+        4. Timeouts & DTMF
+
+            *DTMF* settings provide a fallback for secure data entry, allowing customers to use their keypad to signal the end of a digit string (e.g., using #) during the authentication phase. 
 
         In this lab we are not prescripting the conversational parameters to use. We leave you to play with them and evaluate the conversational effect they produce. 
+
+        Make sure you click on **Save changes** to update your AI Agent configuration. That will leave your AI Agent ready to **Publish**. Do not publish it yet. 
+        
 
 ---
 
@@ -244,8 +245,11 @@ In this lab, we will use *Files* and *Websites* ingestion. This might be a commo
 
     For the sake of the Bootcamp, we have created a simple content and pushed it to a website that you can access through the   Bootcamp Web Lab documentation at [Webex Bank Rewards Program](https://cx-partner.github.io/bootcamp2026/labs/bcamp_files/Webex_Bank_Rewards_Program/) tab. Let's configure the Knowledge Base for Alex. 
 
-    1. In your AI agent Studio, click on **[Knowledge]** icon in the left navigation panel.
-    2. Click on **[+ Create knowledge base]** button in the upper-right corner. 
+    1. In your AI Agent configuration window, click on the **[Knowledge]** tab. 
+    2. Click on the ´Knowledge Base´ dropdown menu and select **+ Create knowledge base**
+
+    > Alternatively, you could go first to the AI agent Studio, click on **[Knowledge]** icon in the left navigation panel and create a new Knowledge Base. Once created, the Knoledge Base can be selected for the AI Agente from the **Knowledge** tab.
+    
     4. Enter a name for you KB <copy>`Webex Bank Knowledge Base`</copy>, and enter a description. 
     5. Click on **[Create]**
     6. In the next page, click on the right box **[Extract websites]**. (Alternatively, you can click in the upper right bottom **[Add Source]** and select *Websites*)
@@ -285,20 +289,9 @@ In this lab, we will use *Files* and *Websites* ingestion. This might be a commo
     1. In the Knowledge Base configuration page you left in the previous step, click on **[Add source]** in the top-right and select **Files**
     6. Drag and drop or **[Add]** the `Webex_Financial_Group_KB.docx` you downloaded above.
     7. Click on **[Process Files]**
-    8. The system will take some minutes to process the file. Once completed, you can see your KB file under the **Processed files** section in the next window. Meanwhile, click on **[Close and keep processing]** to return to your Knowledge Base configuration page. 
+    8. The system will take some minutes to process the file. Once completed, you can see your KB file under the **Processed files** section in the next window. Meanwhile, click on **[Close]** to return to your Knowledge Base configuration page. 
     9. You will now see the two sources listed in your Knowledge Base and the process status for each of them. 
     
-???+ webex "Associate the Knowledge Base to Alex"
-
-    The last step is to link the Knowledge Base to your AI Agent.
-
-    ???+ note
-        This step is only required if you created the Knowledge Base from the **Knowledge** option in the left navigation panel. If you started from the AI Agent configuration page and used the **Knowledge** tab to create your KB, this step is not required. 
-
-    1. Get back to your AI Agent configuration page.
-    2. Click **[Knowledge]**
-    3. Under the Knowledge Base drop down menu, select your knowledge base *Webex Bank Knowledge Base*
-    4. Click **[Save changes]**
 
     Your AI Agent has now the required RAG information to support customer queries.
 
@@ -333,7 +326,7 @@ These are the required steps:
 
     You will first build the WxConnect flow that implements the action. 
 
-    1. Go to **Control Hub** ->  **Contact Center** ->  **Overview** and under Digital Channels launch **[Webex Connect]**
+    1. Go to **Control Hub** ->  **Contact Center** ->  **Overview** and in **Quick Links** under Digital Channels launch **[Webex Connect]**
     2. If you have not done it yet, create a new Service for your Bootcamp. 
 
         - Click on **[Create New Service]**
@@ -377,7 +370,7 @@ These are the required steps:
         - Drag and drop an **Evaluate** node to the canvas besides the **Start Node**
         - Connect the green outlet of the **Start Node** to the new **Evaluate** node.
         - Double click on the **Evaluate** node
-        - Rename the node to <copy>`Normalize Phone Number`</code> (Click on the node title, then on the pencil to edit. Paste the new title and click on the tick to save the change).
+        - Rename the node to <copy>`Normalize Phone Number`</copy> (Click on the node title, then on the pencil to edit. Paste the new title and click on the tick to save the change).
         - Copy the below javascript code in the code editor of the node
             ```javascript
             var phone_Number = "$(n2.aiAgent.PhoneNumber)".replace(/\+/g, "")
@@ -399,10 +392,10 @@ These are the required steps:
             ???+ info 
                 This code is a string cleaning and formatting script designed to prepare a phone number for the database query. The first part uses Regex to strip away non-numeric characters, converting the number from `+1 (555) 123-4567` -> `15551234567`. 
                 
-                The second block builds a specific string that Airtable use to find a record in the `filterByFormula` API query parameter. This code can be easily generated with `Generate Code using AI` option in the  Evaluate node or any other LLM (Geminy, Claude...)
+                The second block builds a specific string that Airtable use to find a record in the `filterByFormula` API query parameter. This code can be easily generated with `Generate Code using AI` option in the  Evaluate node or any other LLM (Gemini, Claude...)
 
         - Set the **Script Output** value to `1`
-        - Set the **Branch Name** value to `Success`
+        - Set the **Branch Name** value to <copy>`Success`</copy>
         - Click on **[Save]**
         - Save the flow
 
@@ -431,13 +424,13 @@ These are the required steps:
         - Drag and drop an **HTTP Request** node to the canvas besides the **Evaluate** node
         - Connect the green outlet of the **Evaluate** node to the new **HTTP Request** node.
         - Double click on the **HTTP Request** node
-        - Rename the node to <copy>`Fetch Customer Info`</code>
+        - Rename the node to <copy>`Fetch Customer Info`</copy>
         - Fill in the parameters as follows: 
 
             | Parameter | Value | Notes |
             | :--- | :--- | :--- |
             | **Method** | `GET` | |
-            | **Endpoint URL** | <copy>`https://api.airtable.com/v0/<yourBaseID>/Customers?filterByFormula=$(formula)`</copy>| Replace `yourBaseID` with the value of your Airtable Base|
+            | **Endpoint URL** | <copy>`https://api.airtable.com/v0/<yourBaseID>/Customers?filterByFormula=$(formula)`</copy>| Replace `<yourBaseID>` with the value of your Airtable Base|
             | **Header** | <copy>`Authorization`</copy>  |  |
             | **Value** | `Bearer <yourPersonalToken>` |  Enter `yourPersonalToken`from [Airtable](https://airtable.com/create/tokens)|
             | **Header** | <copy>`Content-Type`</copy> | click **+ Add Another Header** |
@@ -560,9 +553,9 @@ These are the required steps:
             |	<copy>PIN</copy>	|	$(n4.PIN)	|
             |	<copy>DOB</copy>	|	$(n4.DOB)	|
             |	<copy>lastName</copy>	|	$(n4.LastName)	|
-            |	<copy>balance</copy>	|	$(n4.Balance)	|
+            |	<copy>Balance</copy>	|	$(n4.Balance)	|
 
-        Note the numbering for your variables might be different. Make sure it corresponds to the output variables of your **HTTRequest** node. 
+        Note the numbering for your variables might be different. Make sure it corresponds to the output variables of your **HTTP Request** node. 
 
         - Click on **[Save]**
         - Save the flow!!
@@ -576,11 +569,11 @@ These are the required steps:
     Before leaving the flow editor, make sure you **[Make Live]** the flow, otherwise, it will not be visible to the AI Agent Studio. 
 
 ???+ webex "AI Agent action definition"
-    To create the *fetch_balance* action, let´s get back to the **AI Agent Studio**
+    To create the *fetch_balance* action, let's get back to the **AI Agent Studio**
 
     1. In the **AI Agent Studio**, select your *Finance Debt Collection Agent*
     1. Click on **[Actions]**
-    2. Click on **[Create new]** and select **Fulfillment**
+    2. Click on **[+ Add actions]**, select **Add new** and then **Fulfillment**
     3. Fill in the **General information** of your action
         - **Action name**: <copy>*fetch_balance*</copy>
         - **Action description**: copy and paste the following description.
@@ -627,7 +620,7 @@ These are the required steps:
         </figure>
 
 
-### [Authenticate_user] Action
+### **[authenticate_user]** Action
 
 The *authenticate_user* action facilitates secure customer verification. It generates two random indices between 1 and 4, extracts the digits at those positions from the stored 4-digit PIN, and provides them to the AI Agent. The Agent uses this data to conduct a challenge-response validation with the customer.
 
@@ -668,7 +661,7 @@ We will proceed as in the previous action:
         - Drag and drop an **Evaluate** node to the canvas besides the **Start Node**
         - Connect the green outlet of the **Start Node** to the new **Evaluate** node.
         - Double click on the **Evaluate** node
-        - Rename the node to <copy>`Extract PIN positions`</code>
+        - Rename the node to <copy>`Extract PIN positions`</copy>
         - Copy the below javascript code in the code editor of the node
             ```javascript
             var position1 = Math.floor(Math.random() * 4) + 1;
@@ -703,7 +696,7 @@ We will proceed as in the previous action:
                 This code implements a partial PIN challenge by selecting two unique, random positions between 1 and 4. It uses a do...while loop to ensure the second position never matches the first, then sorts them numerically so the AI Agent always prompts for digits in sequential order (e.g., "the 1st and 3rd digits"). Finally, it casts the stored PIN to a string and uses charAt() to extract the specific digits, adjusting for zero-based indexing to ensure the correct values are retrieved for verification. It ultimately returns these two extracted digits as the result of the authentication action.
 
         - Set the **Script Output** value to `1`
-        - Set the **Branch Name** value to `Success`
+        - Set the **Branch Name** value to <copy>`Success`</copy>
         - Click on **[Save]**
         - To complete the node, click on the green outlet at the right and drag it to the canvas. Release it to open the **End** dialogue
 
@@ -723,7 +716,7 @@ We will proceed as in the previous action:
         - Click on the :fontawesome-solid-gear: button at the top right of the flow editor. 
         - Click on the **Flow Outcomes** tab
         - Open the *Last Execution Status* Outcome. The *Notify AI Agent* radio button is enabled by default for the start node with 'AI Agent’ as the trigger.
-        - You need to return the outcome of the **Evaluate** node, namely the gerated positions and the PIN digits matching those positions. You need to add the Key and Value for each of those values. Here we will use the notation `$(variable)`to refer to the variables in the **Evaluate** node.
+        - You need to return the outcome of the **Evaluate** node, namely the generated positions and the PIN digits matching those positions. You need to add the Key and Value for each of those values. Here we will use the notation `$(variable)`to refer to the variables in the **Evaluate** node.
 
             |		Key		|	Value	|
             |		-----		|	-----	|
@@ -745,22 +738,22 @@ We will proceed as in the previous action:
 
 
 ???+ webex "AI Agent action definition"
-    Let´s get back to the AI Agent Studio now to build the action.
+    Let's get back to the AI Agent Studio now to build the action.
 
     1. From your AI Agent configuration page, click on **[Actions]**
-    2. Click on **[+ Add actions]** and select **Fulfillment**
+    2. Click on **[+ Add actions]**, select **Add new** and then **Fulfillment**
     3. Fill in the General information of your action
         - **Action name**: <copy>*authenticate_user*</copy>
         - **Action description**: copy and paste the following description.
        
-            <copy>This action returns two random positions ((1st, 2nd, 3rd, or 4th) and the corresponding digits in the 4-digit PIN. To ensure security, the AI Agent must never ask for the full PIN. </copy>
+            <copy>`This action returns two random positions (1st, 2nd, 3rd, or 4th) and the corresponding digits in the 4-digit PIN. To ensure security, the AI Agent must never ask for the full PIN.`</copy>
         
     5. Under **Slot filling** click on **[New input entity]**
     6. In the **Add a new input entity** dialogue window, populate: 
 
         | Entity Name | Type | Description | Example | Required |
         | :--- | :--- | :--- | :--- | :--- |
-        | `PIN` | `String` | <copy>`Customer's PIN. Use the PIN number returned in the fetch_balance action`</copy> | `1345` |`Required` |
+        | <copy>`PIN`</copy> | `String` | <copy>`Customer's PIN. Use the PIN number returned in the fetch_balance action`</copy> | `1345` |`Required` |
 
         Click **[Add]**
 
@@ -797,7 +790,7 @@ Testing Procedure
 2. You can do a preview chat conversation or a preview voice conversation. Initiate Session: Start a live chat or voice call with Alex.
 
     - As the AI Agent is not being triggered from the Outbound flow, the firstName and lastName values are not available to him. Start by introducing yourself with the name populated in your Airtable Customers table. 
-    - Similarly, the phoneNumber is not known to the AI Agent, so it will be queried. Provide the number you have populated in your Airtable so that the fecht action retrieves the customer data.
+    - Similarly, the phoneNumber is not known to the AI Agent, so it will be queried. Provide the number you have populated in your Airtable so that the fetch action retrieves the customer data.
 
 3. Verification Checklist: Confirm the Agent successfully executes the following logic:
 
@@ -827,7 +820,7 @@ Testing Procedure
     To view the session details click on an individual row in the sessions table for a detailed view of that session. If the session is locked, click the **[Decrypt content]** button to view the session data.
 
     ???+ Warning
-        The **[Decrypt content]** button appears only if you have decrypt access within the AI agent studio application. If you do not have access, ask your administrator to grant you decryption privileges in the Enterprise profile. To set it, click on the bottom-left button in the AI Agent Studion left-navigation panel, then click on **[Teammates]** at the top and on the *User Name* click on the pencil undero *Controls*. Then, under **Session access**, enable the *User can decrypt session transcripts*
+        The **[Decrypt content]** button appears only if you have decrypt access within the AI agent studio application. If you do not have access, ask your administrator to grant you decryption privileges in the Enterprise profile. To set it, click on the bottom-left button in the AI Agent Studio left-navigation panel, then click on **[Teammates]** at the top and on the *User Name* click on the pencil under *Controls*. Then, under **Session access**, enable the *User can decrypt session transcripts*
 
     
     ???+ inline end "Enable Descriptive logs"
@@ -865,7 +858,7 @@ Testing Procedure
     -This will open a debug panel with some flow executions below the canvas.  
 
     - First you need to decrypt the logs.  This is done by clicking on the **Decrypt Logs** menu option just above and to the right of the blue **Search button** in the debugging panel.  Once you click on it, it will disappear and now you can click on any flow execution you want to debug.
-    - The transactions log in the debuggin panel shows you each node that was hit during the flow execution, with detailed logs in the right panel for the node you select.
+    - The transactions log in the debugging panel shows you each node that was hit during the flow execution, with detailed logs in the right panel for the node you select.
     
     ???+ "WxC Debug Panel"
 
@@ -916,7 +909,44 @@ As in the previous actions, we will:
         - Click on **[Save]**
         - Save the flow
 
-    4. We will now generate the payment session with the **Novapay Service**. Novapay exposes an API to create payment sessions and to verify payments. We will use the `create-session` API request. 
+    4. Before creating the payment session, we will check that the **NovaPay** server is awake. NovaPay runs on a free Render instance that goes to sleep when idle, so the first request after a pause can be slow or fail. A health check request wakes the server up before the real call. NovaPay exposes a `/health` API request for this.
+
+        ???+ inline end "Screenshot HealthCheck"
+            <figure markdown>
+            ![Start Node](./assets/payment_session%20flow%202.png)
+            </figure>
+        
+        ???+ info "NOVAPAY API- health check"
+            - Request: 
+                ```GET /health```
+            - URL: 
+                ```https://novapay-moeh.onrender.com/health```
+            - Response:
+                ```Backend is running```
+
+        - Drag and drop an **HTTP Request** node to the canvas besides the **Start Node**.
+        - Connect the green outlet of the **Start Node** to the new **HTTP Request** node.
+        - Double click on the **HTTP Request** node
+        - Rename the node to <copy>`NovaPay HealthCheck`</copy>
+        - Fill in the parameters as follows: 
+
+            | Parameter | Value | Notes |
+            | :--- | :--- | :--- |
+            | **Method** | `GET` | |
+            | **Endpoint URL** | <copy>`https://novapay-moeh.onrender.com/health`</copy>| |
+            | **Connection Timeout** | <copy>`10000`</copy> | |
+            | **Request Timeout** | <copy>`20000`</copy> |  |
+
+        - No headers, body or output variables are needed. We only use this call to wake the server up.
+        - Click on **[Save]**
+        - Save the flow!
+
+        ???+ info "Both outlets continue to the next step"
+            Do not stop the flow if the health check fails. A cold server may time out on this call and still be awake by the time the next one is made. In the next step you will connect **both** the green **onSuccess** outlet and the red **onError** outlet of this node to the **Create Novapay Session** node.
+
+            Adding this node shifts the node numbers in the flow: **Create Novapay Session** becomes `n4`, so the variables used later in the flow start with `$(n4.`. Pick them from the Variables right panel to make sure.
+
+    5. We will now generate the payment session with the **Novapay Service**. Novapay exposes an API to create payment sessions and to verify payments. We will use the `create-session` API request. 
 
         ???+ info "NOVAPAY API- create payment session"
             - Request: 
@@ -938,10 +968,16 @@ As in the previous actions, we will:
                     "paymentUrl": "https://<your-username>.github.io/NovaPay/backend/frontend/index.html?sessionId=xxxxxx&amount=xxx"
                 }
                 ```	
-        - Drag and drop an **HTTP Request** node to the canvas besides the **Start Node**.
-        - Connect the green outlet of the **Start Node** to the new **HTTP Request** node.
+        
+        ???+ inline end "Screenshot Payment Session"
+            <figure markdown>
+            ![Start Node](./assets/payment_session%20flow%202-1.png)
+            </figure>
+        
+        - Drag and drop an **HTTP Request** node to the canvas besides the **NovaPay HealthCheck** node.
+        - Connect the **onSuccess** (green) outlet and the **onError** (red) outlet of the **NovaPay HealthCheck** node to the new **HTTP Request** node.
         - Double click on the **HTTP Request** node
-        - Rename the node to <copy>`Create Novapay Session`</code>
+        - Rename the node to <copy>`Create Novapay Session`</copy>
         - Fill in the parameters as follows: 
 
             | Parameter | Value | Notes |
@@ -986,7 +1022,7 @@ As in the previous actions, we will:
             ![Novapay payment session](./assets/payment_session%20flow%202.gif)
             </figure>
     
-    5. Before sending the email to the customer, we will make sure the result of the operation with the NovaPay API has been succesfull.
+    6. Before sending the email to the customer, we will make sure the result of the operation with the NovaPay API has been successful.
 
         ???+ inline end "Screenshot Branch Node"
             <figure markdown>
@@ -1002,9 +1038,9 @@ As in the previous actions, we will:
 
             | Variable | Condition | Value |
             | :--- | :--- | :--- |
-            | `$(n3.http.statusCode)` | `Equals` | `200` |
+            | `$(n4.http.statusCode)` | `Equals` | `200` |
 
-            Make sure the statusCode variable correspond to the ouput of your **HTTP Request** node.
+            Make sure the statusCode variable correspond to the output of your **HTTP Request** node.
             
         - Click **[Save]**
 
@@ -1022,13 +1058,13 @@ As in the previous actions, we will:
             - Select *`102 - Flow completed with an error [Error]`* in the **Flow Result**
             - Click **[Save]**
 
-    6. To complete the action, we will now send out the email with the payment URL to the customer. 
+    7. To complete the action, we will now send out the email with the payment URL to the customer. 
 
 
         - Drag and drop an **Email** node to the canvas
         - Connect the **Branch** node to the new **Email** node. That should be the `Payment Session OK` branch of the node.
         - Double click on the **Email** node
-        - Rename the node to <copy>`Email Payment URL`</code>
+        - Rename the node to <copy>`Email Payment URL`</copy>
 
         ???+ inline end "Screenshot Send email"
             <figure markdown>
@@ -1045,7 +1081,7 @@ As in the previous actions, we will:
             | **From Name** | <copy>`Alex - Your Debt Collection Agent`</copy> |  |
             | **Email Type** | `Text` |  |
             | **Subject**  |  <copy>`Secure Payment Link: Your Account with Webex Financial Group` </copy>   | |
-            | **Message** | <copy>Dear Customer,<br><br>Thank you for speaking with me today regarding your outstanding balance with Webex Financial Group.<br><br>As we discussed, please find the secure link below to process your payment of $$(n2.aiAgent.debt_amount). This link is unique to your account and is powered by our secure payment partner, NovaPay.<br><br>$(n3.PaymentURL)<br><br>Important Information:<br>Account Status: Completing this payment ensures your account remains in good standing before your maturity date.<br>Confirmation: Once the transaction is complete, I will automatically update your balance in our database.<br><br>If you have any questions or did not authorize this request, please contact our customer service department immediately.<br><br>Best regards,<br><br>Alex<br>Automated Service specialist<br>Webex Financial Group</copy> | Make sure the variables referred to in the message correspond to the node numbers in your flow. To make sure, you can select them from the Variables right panel|
+            | **Message** | <copy>Dear Customer,<br><br>Thank you for speaking with me today regarding your outstanding balance with Webex Financial Group.<br><br>As we discussed, please find the secure link below to process your payment of $$(n2.aiAgent.debt_amount). This link is unique to your account and is powered by our secure payment partner, NovaPay.<br><br>$(n4.PaymentURL)<br><br>Important Information:<br>Account Status: Completing this payment ensures your account remains in good standing before your maturity date.<br>Confirmation: Once the transaction is complete, I will automatically update your balance in our database.<br><br>If you have any questions or did not authorize this request, please contact our customer service department immediately.<br><br>Best regards,<br><br>Alex<br>Automated Service specialist<br>Webex Financial Group</copy> | Make sure the variables referred to in the message correspond to the node numbers in your flow. To make sure, you can select them from the Variables right panel|
 
         - Click on **[Save]**
         - To complete the flow, click on the green outlet at the right of the **Email** node and drag it to the canvas. Release it to open the **End** dialogue
@@ -1058,7 +1094,7 @@ As in the previous actions, we will:
 
 
   
-    5. To complete the flow, map the output variables that will be sent back to your AI Agent via the **Flow Outcomes** section. 
+    8. To complete the flow, map the output variables that will be sent back to your AI Agent via the **Flow Outcomes** section. 
         
         ???+ Inline End "Screenshot Returning data to the AI Agent"
             <figure markdown>
@@ -1070,7 +1106,7 @@ As in the previous actions, we will:
         - Open the `Last Execution Status` Outcome. The `Notify AI Agent` radio button is enabled by default for the start node with `AI Agent` as the trigger.
         - Click on **+ Add New** to add a new variable. 
         - Set the new **KEY** to <copy>`PaymentSessionId`</copy>
-        - Set the **VALUE** to the `$(n3.PaymentSessionId)` variable returned by the **HTTP Request** node. Pick it up from the Input Variables right panel, under the HTTP Request section. 
+        - Set the **VALUE** to the `$(n4.PaymentSessionId)` variable returned by the **HTTP Request** node. Pick it up from the Input Variables right panel, under the HTTP Request section. 
         - Click on **[Save]**
         - Save the flow!!
     
@@ -1078,9 +1114,9 @@ As in the previous actions, we will:
     Your **payment_session** flow is now completed. 
     Before leaving the flow editor, make sure you **[Make Live]** the flow to make it visible to the AI Agent Studio. In the Make Live dialogue, select the email application that you will use to deliver the email to the user. 
 
-    ???+ "payment_session Flow""
+    ???+ "payment_session Flow"
         <figure markdown>
-        ![payment_session flow](./assets/payment_session%20flow%207.png)
+        ![payment_session flow](./assets/payment_session%20flow%208.png)
         </figure>
 
 ???+ webex "AI Agent action definition"
@@ -1088,12 +1124,12 @@ As in the previous actions, we will:
     Go back to the AI Agent Studio to configure the new action.
 
     1. From the AI Agent configuration page, click on **[Actions]**
-    2. Click on **[+ Add actions]** and select **Fulfillment**
+    2. Click on **[+ Add actions]**, select **Add new** and then **Fulfillment**
     3. Fill in the General information of your action
         - **Action name**: <copy>*payment_session*</copy>
         - **Action description**: copy and paste the following description.
         
-            <copy>Generates a NovaPay payment session for the amount selected by the customer. The payment session URL is sent to the customer via email.</copy>
+            <copy>`Generates a NovaPay payment session for the amount selected by the customer. The payment session URL is sent to the customer via email.`</copy>
         
     5. Under **Slot filling** click on **[+ New input entity]**
     6. In the **Add a new input entity** dialogue window, populate: 
@@ -1218,7 +1254,7 @@ As before, we will follow our typical approach:
         - Drag and drop an **HTTP Request** node to the canvas besides the **Start Node**.
         - Connect the green outlet of the **Start Node** to the new **HTTP Request** node.
         - Double click on the **HTTP Request** node
-        - Rename the node to <copy>`Check Novapay Session`</code>
+        - Rename the node to <copy>`Check Novapay Session`</copy>
         - Fill in the parameters as follows: 
 
             | Parameter | Value | Notes |
@@ -1282,8 +1318,8 @@ As before, we will follow our typical approach:
         - Drag and drop a **Branch** node to the canvas
         - Connect the **HTTP Request** node to the new **Branch** node
         - Double click on the **Branch** node
-        - Rename the node to <copy>`Check Transaction`</code>
-        - Rename the *Branch1* into <copy>`Transaction Completed`</code>
+        - Rename the node to <copy>`Check Transaction`</copy>
+        - Rename the *Branch1* into <copy>`Transaction Completed`</copy>
 
             - Set the fields of the branch as follows
 
@@ -1293,7 +1329,7 @@ As before, we will follow our typical approach:
 
                 Make sure the *$(n3.paymentStatus)* matches the output variable of the **HTTP Request** node.
 
-            - Set the *None of the above* branch to <copy>Transaction not Completed</copy>
+            - Set the *None of the above* branch to <copy>`Transaction not Completed`</copy>
 
         - Click on **[Save]**
 
@@ -1302,7 +1338,7 @@ As before, we will follow our typical approach:
             ![Transaction Failed](./assets/confirm_payment%20flow%205.png)
             </figure>
 
-        - To complete the node, click on the green outlet at the right of the **Branch** node and drag it to the canvas. Release it to open the **End** dialogue. Let´s set the *Transaction not Complete* option
+        - To complete the node, click on the green outlet at the right of the **Branch** node and drag it to the canvas. Release it to open the **End** dialogue. Let's set the *Transaction not Complete* option
 
             - Set the **Node Event** value to `Transaction not Completed`
             - Set the **Flow Result** value to `102 - Flow completed with an error [Error]`
@@ -1319,7 +1355,7 @@ As before, we will follow our typical approach:
         - Drag and drop an **Evaluate** node to the canvas
         - Connect the **Branch** node to the new **Evaluate** node. That should be the *Transaction Completed* branch.
         - Double click on the **Evaluate** node
-        - Rename the node to <copy>`Recalculate Balance`</code>
+        - Rename the node to <copy>`Recalculate Balance`</copy>
         - Copy the following javascript in the javascript editor of the node
             ```javascript
             // 1. Get your values safely
@@ -1334,7 +1370,7 @@ As before, we will follow our typical approach:
 
             Make sure the `$(n2.aiAgent.Balance)` and `$(n3.amountPayed)` variables correspond to the variables in your flow.
 
-        - Set the **Script Output** field to `1``
+        - Set the **Script Output** field to `1`
         - Set the **Branch Name** to <copy>Success</copy>
         - Click **[Save]**
         - Save the flow!!
@@ -1349,7 +1385,7 @@ As before, we will follow our typical approach:
         - Drag and drop an **HTTP Request** node to the canvas besides the **Evaluate** node
         - Connect the green outlet of the **Evaluate** node to the new **HTTP Request** node.
         - Double click on the **HTTP Request** node
-        - Rename the node to <copy>`Update Balance`</code>
+        - Rename the node to <copy>`Update Balance`</copy>
         - Fill in the parameters as follows: 
 
             | Parameter | Value | Notes |
@@ -1374,7 +1410,7 @@ As before, we will follow our typical approach:
                 ![ Balance Update Result](./assets/confirm_payment%20flow%208.png)
                 </figure>
 
-            - In the **End** pop up window, select the *onSuccess* value in the **Node Event** field and the *101 - Succesfully completed flow [success]* in the **Flow Result** field. 
+            - In the **End** pop up window, select the *onSuccess* value in the **Node Event** field and the *101 - Successfully completed flow [Success]* in the **Flow Result** field. 
 
             - Click on **Transition Actions** at the top
                 - Click **+ Add Action**
@@ -1428,7 +1464,7 @@ As before, we will follow our typical approach:
     Your **confirm_payment** flow is now completed. 
     Before leaving the flow editor, make sure you **[Make Live]** the flow to make it visible to the AI Agent Studio. 
 
-    ???+ "confirm_payment Flow""
+    ???+ "confirm_payment Flow"
         <figure markdown>
         ![confirm_payment flow](./assets/confirm_payment%20flow%2010.png)
         </figure>
@@ -1444,13 +1480,13 @@ As before, we will follow our typical approach:
 
 
     1. Click on **[Actions]**
-    2. Click on **[+ Add actions]** and select **Fulfillment**
+    2. Click on **[+ Add actions]**, select **Add new** and then **Fulfillment**
     3. Fill in the General information of your action
         - **Action name**: <copy>*confirm_payment*</copy>
         - **Action description**: copy and paste the following description.
         
             <copy>
-            `Confirms payment with NovaPay service once the customer confirms completion of the transaction, and updates the remaining balance in the customer DB. The action returns payment details: amount payed, the last 4 digits of the card and the Novapay confirmation code. The result of the operation is determined by the correlation of the {{paymentStatus}} and the {{balaceUpdate}} values.`
+            `Confirms payment with NovaPay service once the customer confirms completion of the transaction, and updates the remaining balance in the customer DB. The action returns payment details: amount paid, the last 4 digits of the card and the Novapay confirmation code. The result of the operation is determined by the correlation of the {{paymentStatus}} and the {{balanceUpdate}} values.`
             </copy>
 
     4. Under Slot filling click on **[+ New input entity]**
@@ -1464,14 +1500,14 @@ As before, we will follow our typical approach:
         | **Entity examples** |  |  |
         | **Settings** | `Required` |  |
 
-    6. Repeate the **[+ New input entity]** action for the following entities
+    6. Repeat the **[+ New input entity]** action for the following entities
 
         | Parameter | Value | Notes |
         | :--- | :--- | :--- |
         | **Entity name** | <copy>`RecordID`</copy> |  |
         | **Entity type** | `string` |  |
         | **Entity description** | <copy>`The customer record to update. Use the {{RecordID}} value retrieved in the [fetch_balance] action`</copy>  |  |
-        | **Entity examples** | <copy>`CUST-001`</copy> |  |
+        | **Entity examples** | <copy>`recNLBTN4DDYVN1vv`</copy> |  |
         | **Settings** | `Required` |  |
 
         | Parameter | Value | Notes |
@@ -1498,7 +1534,7 @@ As before, we will follow our typical approach:
 
 The *fetch_transaction* action provides the AI Agent with "financial memory," transforming a generic debt collection call into a personalized account review. In this section, you will configure the agent to bridge the gap between two critical data points: using the {{CustomerID}} retrieved during the initial balance check to unlock the Airtable Transactions table. By mapping this function, you enable Alex to retrieve a snapshot of the **five most recent** account activities—including dates, vendors, and amounts. This transparency is vital for resolving disputes and providing the customer with a clear history, ensuring that the conversation is rooted in real-time data rather than general estimates.
 
-To retrieve a record in Airtable, we will use a GET request to the record enpoint, using the [Airtable API](https://airtable.com/developers/web/api/introduction). 
+To retrieve a record in Airtable, we will use a GET request to the record endpoint, using the [Airtable API](https://airtable.com/developers/web/api/introduction). 
 
 We will follow the well known steps: 
 
@@ -1507,7 +1543,7 @@ We will follow the well known steps:
 
 ???+ webex "Action fulfillment flow in Webex Connect"
 
-    Let´s build the WxConnect flow that implements the action. 
+    Let's build the WxConnect flow that implements the action. 
 
     
     3. In Webex Connect, go to your Service and click on **[Flows]** to create your fulfillment flow
@@ -1537,7 +1573,7 @@ We will follow the well known steps:
         - Click on **[Save]**
         
 
-    5. The communicatioh with Airtable requires a perfectly formatted request. In this step, you will use an **Evaluate** Node to act as the "URL Builder" for the [fetch_transactions] action.
+    5. The communication with Airtable requires a perfectly formatted request. In this step, you will use an **Evaluate** Node to act as the "URL Builder" for the [fetch_transactions] action.
 
         The purpose of this node is to take the raw **CustomerID** and combine it with the necessary API parameters—such as filtering logic, sorting by date, and record limits—into a single, continuous string. By centralizing this logic in an Evaluate Node, you ensure that the complex syntax required by Airtable (like the filterByFormula and sort directions) is pre-processed and ready to be injected into the API call. This prevents errors during the live conversation and ensures Alex always retrieves the 5 most recent transactions in the correct chronological order. 
 
@@ -1550,7 +1586,7 @@ We will follow the well known steps:
         - Drag and drop an **Evaluate** node to the canvas besides the **Start Node**
         - Connect the green outlet of the **Start Node** to the new **Evaluate** node.
         - Double click on the **Evaluate** node
-        - Rename the node to <copy>`URL Builder`</code>
+        - Rename the node to <copy>`URL Builder`</copy>
         - Copy the below javascript code in the code editor of the node
             ```javascript
             var customerID = "$(n2.aiAgent.CustomerID)";
@@ -1572,7 +1608,7 @@ We will follow the well known steps:
                 The proposed JavaScript logic serves as a dynamic query builder for the specific syntax required by the query we need. Apart from the `filterByFormula` parameter, the query includes a `sort` parameter to get the transactions in descending chronological order based on the *Date* field. It also includes a `maxRecords` filter to limit the number of transactions the maximum of 5.
 
         - Set the **Script Output** value to `1`
-        - Set the **Branch Name** value to `Success`
+        - Set the **Branch Name** value to <copy>`Success`</copy>
         - Click on **[Save]**
         - Save the flow
 
@@ -1604,7 +1640,7 @@ We will follow the well known steps:
         - Drag and drop an **HTTP Request** node to the canvas besides the **Evaluate** node
         - Connect the green outlet of the **Evaluate** node to the new **HTTP Request** node.
         - Double click on the **HTTP Request** node
-        - Rename the node to <copy>`Fetch Transactions Info`</code>
+        - Rename the node to <copy>`Fetch Transactions Info`</copy>
         - Fill in the parameters as follows: 
 
             | Parameter | Value | Notes |
@@ -1654,13 +1690,13 @@ We will follow the well known steps:
     Your **fetch_transactions** flow is now completed. 
     Before leaving the flow editor, make sure you **[Make Live]** the flow, otherwise, it will not be visible to the AI Agent Studio. 
 
-    ???+ "fetch_transaction Flow""
+    ???+ "fetch_transaction Flow"
         <figure markdown>
         ![fetch_transaction flow](./assets/fetch_transactions%20flow%205.png)
         </figure>
 
 ???+ webex "AI Agent action definition"
-    To create the *fetch_transactions* action, let´s get back to the **AI Agent Studio**
+    To create the *fetch_transactions* action, let's get back to the **AI Agent Studio**
 
     ???+ inline end "fetch_transactions action"
 
@@ -1670,7 +1706,7 @@ We will follow the well known steps:
 
     1. In the **AI Agent Studio**, select your *Finance Debt Collection Agent*
     1. Click on **[Actions]**
-    2. Click on **[+ Add actions]** and select **Fulfillment**
+    2. Click on **[+ Add actions]**, select **Add new** and then **Fulfillment**
     3. Fill in the **General information** of your action
         - **Action name**: <copy>*fetch_transactions*</copy>
         - **Action description**: copy and paste the following description.
@@ -1702,7 +1738,7 @@ We will follow the well known steps:
 
 ## Lab 2.4 - Test the AI Agent
 
-Before going live, it is essential to validate that Alex follows the programmed logic and security guardrails. In this section, you will use again the **Preview** tool in the AI Agent Studio to simulate custamer scenarios. You will verify that the agent correctly refuses to disclose debt before authentication, handles partial payment negotiations, automates debt payment, and—most importantly—triggers an immediate escalation to a human specialist when a "suspicious transaction" is mentioned.
+Before going live, it is essential to validate that Alex follows the programmed logic and security guardrails. In this section, you will use again the **Preview** tool in the AI Agent Studio to simulate customer scenarios. You will verify that the agent correctly refuses to disclose debt before authentication, handles partial payment negotiations, automates debt payment, and—most importantly—recognizes a "suspicious transaction" and requests an escalation to a human specialist (the actual hand-off to a human agent is completed in Lab 3).
 
 Make sure you have a populated entry in your **Airtable Customers** table with some fake data for your test-customer. The only real data that is required is the phone-number and the email.
 
@@ -1770,7 +1806,7 @@ Refer to the [Test your AI Agent](#test-your-ai-agent) section for details on ho
     
     Now that you have validated your AI Agent, you can **Publish** it. 
     
-    - In the **AI AGent configuration** page, click **[Publish]** at the top-right corner. 
+    - In the **AI Agent configuration** page, click **[Publish]** at the top-right corner. 
     - Provide a publishing comment in the next dialogue and click **Publish**
 
     Your Agent is now operational. 
@@ -1807,7 +1843,7 @@ In the final stage of Lab 2, you will bridge the gap between the Campaign Manage
         - Provide an *Activity Description*
         - Under *Conversational Experience*, set the **Static Contact Center AI Config**
         - Then, in the *Contact Center AI Config* select **Webex AI Agent (Autonomous)**
-        - In the *Virtual Agent* drop down menu, select your AI Agent (Alex). 
+        - In the *Virtual Agent* drop down menu, select your AI Agent (Alex). Note that the agent is only listed once it has been **published** (see the end of Lab 2.4). 
         - In the *State Event* section, we will make sure the required data points are passed on to the AI Agent. Copy the below json structure in the *Event Data* field:
 
             ```json
@@ -1839,18 +1875,17 @@ In the final stage of Lab 2, you will bridge the gap between the Campaign Manage
             ![Temporary message](./assets/AI_Agent%20flow%203.png)
             </figure> 
 
-        - Drag an drop a **Play Message** node to the right of the **Virtual Agent** node and, from the *Escalated* outlet of the **Virtual Agent** node, connect both together . 
+        - Drag and drop a **Play Message** node to the right of the **Virtual Agent** node and, from the *Escalated* outlet of the **Virtual Agent** node, connect both together . 
         - Click on the **Play Message** node to edit its properties in the activity settings panel. 
         - Give it a name and a description. 
-        - Under **Prompt** section, set the *Enable Text-to-Speech* slider. 
+        - Under **Prompt** section, set the *Enable text-to-speech* slider. 
         - Under **Connector** select the *Cisco Cloud Text-to-Speech*
-        - Click the *Add Text-to-Speech Message* button and provide your temporary message: 
+        - In the *Text-to-speech message* box, provide your temporary message: 
         
         <copy>`Your call will be sent to a human expert once you complete your Lab 3`</copy>
 
-        - make sure you delete the unused *Audio File* option above.
 
-    9. Connect te outlet of the **Play Message** node to the **EndFlow** node. 
+    9. Connect the outlet of the **Play Message** node to the **EndFlow** node. 
 
     9. To complete the handling of the Virtual Agent outcomes, we will also play an error message in case of error and will leave the call to be escalated to the human agent. 
         
@@ -1862,17 +1897,16 @@ In the final stage of Lab 2, you will bridge the gap between the Campaign Manage
 
         - Drag and drop a **Play Message** node to the right of the **Virtual Agent** node and connect both together from the *Errored* outlet of the **Virtual Agent** node. 
         - Click on the **Play Message** node. You can give it a name and a description. 
-        - Under **Prompt** section, set the *Enable Text-to-Speech* slider. 
+        - Under **Prompt** section, set the *Enable text-to-speech* slider. 
         - Under **Connector** select the *Cisco Cloud Text-to-Speech*
-        - Click the *Add Text-to-Speech Message* button and provide your temporary message: 
+        - In the *Text-to-speech message* box, provide your temporary message: 
         
         <copy>`We are experiencing some system errors. Please wait while I transfer you to an agent`</copy>
 
-        - Delete the *Audio File* option above.
 
-    10. Connect te outlet of the **Play Message** error node to the inlet of the temporary **Play Message** node. 
+    10. Connect the outlet of the **Play Message** error node to the inlet of the temporary **Play Message** node. 
 
-    11. Enable the **Validation** check with the slider in the bottom right of the editor to validate the flow and if there are no erros, click **[Publish Flow]** to publish it. 
+    11. Enable the **Validation** check with the slider in the bottom right of the editor to validate the flow and if there are no errors, click **[Publish Flow]** to publish it. 
     
     
     
@@ -1891,7 +1925,7 @@ Your Agent flow should look like the one below and is now ready for testing!!
 ???+ hint "Speed up Testing"
     Although we recommend you to test the complete scenario, with the outbound call connecting the AI Agent, it can be cumbersome for troubleshooting due to the time it takes for the Campaign Manager to process the contact list and generate the outbound call. In order to speed up the testing you can add an inbound call option to your flow to avoid the waiting time . 
 
-    The modification in the flow to acomodate the inbound option is described in the **Testing** section of **Lab 3**, under the [Inbound/Outbound Detection for Faster Testing](lab3_human_ai_assist.md#inboundoutbound-detection-for-faster-testing)
+    The modification in the flow to accommodate the inbound option is described in the **Testing** section of **Lab 3**, under the [Inbound/Outbound Detection for Faster Testing](lab3_human_ai_assist.md#inboundoutbound-detection-for-faster-testing)
 
 You can now test the complete scenario. Follow this steps: 
 
@@ -1899,7 +1933,7 @@ You can now test the complete scenario. Follow this steps:
 2. Make sure those details are the same as the ones populated in your *Airtable Customers* table for the test customer, including the real email where the payment session will be sent
 3. Make sure your *Airtable Transactions* table is populated with some entries if you want to test the transactions query with the AI Agent. 
 
-If you use the Campaing Manager, once the contact list is uploaded and processed in your campaign, a call should be generated to your customer phone number. Once you answer the call, it will be connected to the AI Agent. 
+If you use the Campaign Manager, once the contact list is uploaded and processed in your campaign, a call should be generated to your customer phone number. Once you answer the call, it will be connected to the AI Agent. 
 
 > If you use the inbound option for testing, you just need to make a call to your inbound number and the call will be connected to the AI Agent.
 
@@ -1922,7 +1956,7 @@ At this point, you have built a **Proactive Front Door** that:
 - [x] Proactively identifies debt maturity and contact the customer
 - [x] Automates debt payment
 - [x] Resolves customer enquiries
-- [x] Identify fraud situations and escalates to a Human Agent
+- [x] Identifies fraud situations and is ready to escalate to a Human Agent (the hand-off is completed in Lab 3)
 
 
 **Congratulations!** You now have a fully operational **Proactive Debt Collection** service in place.

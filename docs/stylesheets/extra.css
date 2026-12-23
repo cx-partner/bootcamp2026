@@ -63,3 +63,5 @@ copy.copied {
   color: #2ecc71;
   transition: all 0.2s ease;
 }
+
+copy { cursor: pointer; }

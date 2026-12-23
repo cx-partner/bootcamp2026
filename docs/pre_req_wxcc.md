@@ -20,10 +20,10 @@ This section describes the capabilities and configuration that must be in place 
 
     | Required Information | Description |
     | :--- | :--- |
-    | **Partner Name** | Your company / partner organisation name |
+    | **Partner Name** | Your company / partner organization name |
     | **Contact Person Email** | Your email address |
     | **Tenant Org ID** | Your Gold Tenant/NFR Demo lab Org_id, found in Control Hub → Account |
-    | **Tenant Org Name** | The name of your WxCC tenant organisation |
+    | **Tenant Org Name** | The name of your WxCC tenant organization |
     | **Tenant Data Center** | e.g. US1, EU2, ANZ1... You can easily find it in the URL of your Agent Desktop app |
     | **Missing Functionality** | Describe the specific feature(s) not available |
 
@@ -37,7 +37,7 @@ The Bootcamp labs require the following **advanced SKUs** to be provisioned and 
 
 ### AI SKUs — Webex AI Agent & AI Assistant
 
-Labs 2 and 3 are built entirely around **Webex AI Agent** (Autonomous) and **Webex AI Assistant** features. Both must be enabled in your tenant.
+Labs 2, 3 and 4 are built around **Webex AI Agent** (Autonomous) and **Webex AI Assistant** features. Both must be enabled in your tenant.
 
 To verify availability:
 
@@ -96,7 +96,7 @@ The autonomous AI agents now support Model Context Protocol (MCP) fulfillment ac
 
     1. To verify that MCP actions is active in your tenant, log in to the **Webex AI Agent Studio** platform.
 
-    2. Choose an **autonomous** AI agent in your dashboard. (If you don´t have any, you can create a new dummy one).
+    2. Choose an **autonomous** AI agent in your dashboard. (If you don't have any, you can create a new dummy one).
 
     3. Navigate to the Actions tab and click **[+Add actions]**.
 
@@ -107,7 +107,7 @@ The autonomous AI agents now support Model Context Protocol (MCP) fulfillment ac
 
 ### Campaign Manager
 
-Lab 1 requires the **Webex Campaign Management** add-on module to be enabled in your WxCC organisation. When this module is provisioned, you will have received an activation email similar to the one below:
+Lab 1 requires the **Webex Campaign Management** add-on module to be enabled in your WxCC organization. When this module is provisioned, you will have received an activation email similar to the one below:
 
 ???+ info "Campaign Manager activation email"
     ```
@@ -126,7 +126,7 @@ Lab 1 requires the **Webex Campaign Management** add-on module to be enabled in 
 
 For partners attending the Bootcamp that do not have the Native Campaign Manager feature enabled, we have requested the provisioning of the feature in their Gold Tenant. We provided the email of one of the attendees registered for the Bootcamp. To verify availability, check whether you received the activation email above, and confirm you can log in to the Campaign Manager portal. If you cannot access Campaign Manager from the provided URL contact us following the instructions above. 
 
-> NOTE: If you don´t find the activation email in your Inbox, check the spam or junk folder. The email sender should be *Kamalakar Bayya*
+> NOTE: If you don't find the activation email in your Inbox, check the spam or junk folder. The email sender should be *Kamalakar Bayya*
 
 > NOTE: There is no cross launch link from Control Hub to the Campaign Manager portal when the feature is activated via feature-flag.
 
@@ -164,7 +164,7 @@ Every Bootcamp attendee must have access to the platform with the correct admini
 
     Each attendee's user account in Control Hub must be configured with the following:
 
-    - **Contact Center licence**: assign the user an **Administrator** entitlement. This is set under the user's **Licences** section in the **Summary** tab of their Control Hub profile.
+    - **Contact Center license**: assign the user an **Administrator** entitlement. This is set under the user's **Licenses** section in the **Summary** tab of their Control Hub profile.
     - **Control Hub administrator role**: enable **Full Admin** under Administrator roles in the user profile.
     - **Webex Connect administrator role**: enable at least **Full Access** with **Decryption Access** for every attendee under the **Teammates** page in the Webex Connect portal.
 
@@ -181,12 +181,12 @@ The following entities must be configured in Control Hub before the Bootcamp:
 
     A calling **Location** must exist in Control Hub for the Bootcamp. Without a location, phone numbers cannot be mapped to Entry Points. A single site shared by all attendees is sufficient.
 
-    **2 — Bootcamp Team**
+    **2 — Attendee Teams**
 
-    To avoid conflicts with call routing to agents, a **Team per attendee** is recommended.
+    Create **one Team per attendee**. Each attendee uses an agent profile assigned to their own Team, so that call routing does not conflict with other attendees who may be using the same tenant.
 
-    - Assign the team to the *Bootcamp Site*.
-    - Create it as **Agent Based**.
+    - Assign every Team to the *Bootcamp Site*.
+    - Create each Team as **Agent Based**.
 
 
 ### Telephony Setup
@@ -206,16 +206,16 @@ The following entities must be configured in Control Hub before the Bootcamp:
 
 ### Users Setup
 
-Every attendee requires an agent user role configured in Control Hub with the correct licence and profile assignments.
+Every attendee requires an agent user role configured in Control Hub with the correct license and profile assignments.
 
 ???+ webex "Configure Agent Users"
 
-    For each attendee's agent user account, apply the following settings under **Contact Center** → **Contact Centre Users**:
+    For each attendee's agent user account, apply the following settings under **Contact Center** → **Contact Center Users**:
 
     - **User Profile**: assign a **Premium Agent** user profile.
     - **Contact Center slider**: enabled.
     - **Site**: assign the *Bootcamp Site*.
-    - **Teams**: assign the *Bootcamp Team* (both agent and supervisor users must be assigned to the same team).
+    - **Teams**: assign the attendee's own Team (one Team per attendee).
     - **Desktop profile**: assign an Agent profile.
     - **Multimedia profile**: assign `Default_Multimedia_Profile` (or equivalent).
 
@@ -232,7 +232,7 @@ The following tenant-level settings must be verified and enabled:
 
     - Confirm **Digital Channels** are enabled in your Gold Tenant.
 
-        `Navigate to: Control Hub -> Contact Center -> Tenant Settings -> General and verify **Digital Channel* service is enabled with **Webex Connect**`
+        `Navigate to: Control Hub -> Contact Center -> Tenant Settings -> General and verify the Digital Channel service is enabled with Webex Connect`
 
     - Confirm the **Real-Time media service** is configured as the **Voice media platform**. This is mandatory for **WebRTC** and **Cisco Cloud Text-to-Speech** to function correctly.
 
@@ -242,7 +242,7 @@ The following tenant-level settings must be verified and enabled:
 
     - Enable the **End Call** button in the Agent Desktop to allow agents to terminate calls from the desktop.
 
-        `Navigate to: Control Hub → Contact Center → Tenant Settigs -> Desktop → Voice Features -> Enable End Call → Save`
+        `Navigate to: Control Hub → Contact Center → Tenant Settings -> Desktop → Voice Features -> Enable End Call → Save`
 
 ## Auxiliary Applications
 

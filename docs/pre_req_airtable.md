@@ -38,7 +38,7 @@ The base consists of **five tables** with two primary relationship chains.
 
 The relationships are the following: 
 
-- **Customers ↔ Transactions ↔ FraudCases** — a one-to-many relationship tracking account activity and fraudulent transacions.
+- **Customers ↔ Transactions ↔ FraudCases** — a one-to-many relationship tracking account activity and fraudulent transactions.
 - **Customers ↔ Investment ↔ Positions** — a two-level hierarchy linking customers to their investment accounts and individual stock positions.
 
 ---
@@ -58,15 +58,15 @@ erDiagram
         string  PhoneNumber     "Long Text"
         number  Balance         "Currency"
         date    MaturityDate    "Date"
-        number  CashBackBalance "Currency"
+        number  CashbackBalance "Currency"
         email   Email           "Email"
         string  Address         "Long Text"
         string  RewardsTier     "Single Select: Basic | Standard | Elite"
-        string  CreditCard      "Single Select: Travel Rewards | Standard Cashback | Platinum"
+        string  CreditCard      "Single Select: Travel Rewards Card | Standard Cashback | Platinum Card"
     }
 
     TRANSACTIONS {
-        number  TransactionID   PK "Long Text"
+        number  TransactionID   PK "Auto number"
         string  CustomerID      FK "Link → Customers"
         string  FirstName           "Lookup → Customers.FirstName"
         string  LastName            "Lookup → Customers.LastName"
@@ -79,7 +79,7 @@ erDiagram
     FRAUDCASES {
         string  CaseID          PK "Single Line Text"
         string  CustomerID      FK "Link → Customers"
-        string  TransactionID   FK "Link → Transactions"
+        string  Transactions     FK "Link → Transactions"
         number  Amount              "Lookup → Transactions.Amount"
         string  Vendor              "Lookup → Transactions.Vendor"
         string  City                "Lookup → Transactions.City"
@@ -92,7 +92,7 @@ erDiagram
         string  FirstName           "Lookup → Customers.FirstName"
         string  LastName            "Lookup → Customers.LastName"
         number  Total_Investment_Balance "Rollup → SUM(Positions.PositionValue)"
-        string  Risk_Tolerance      "Single Select: Low | Medium | High"
+        string  Risk_Tolerance      "Long Text"
         string  Preferred_Sector    "Single Select: Tech | Finance | Retail | Entertainment"
     }
 
@@ -119,11 +119,11 @@ erDiagram
 
 ```mermaid
 flowchart TD
-    C["🧑 CUSTOMERS\n─────────────────\nCustomerID 🔑\nFirstName / LastName\nPIN · DOB · SSN\nPhoneNumber · Email\nBalance · MaturityDate\nCashBackBalance · Address\nRewardsTier · CreditCard"]
+    C["🧑 CUSTOMERS\n─────────────────\nCustomerID 🔑\nFirstName / LastName\nPIN · DOB · SSN\nPhoneNumber · Email\nBalance · MaturityDate\nCashbackBalance · Address\nRewardsTier · CreditCard"]
 
     T["💳 TRANSACTIONS\n─────────────────\nTransactionID 🔑\nCustomerID 🔗\nFirstName · LastName ⬡\nAmount · Vendor\nCity · Date"]
 
-    F["🚨 FRAUDCASES\n─────────────────\nCaseID 🔑\nCustomerID 🔗\TransactionID 🔗\nAmount · Vendor · City ⬡\nStatus"]
+    F["🚨 FRAUDCASES\n─────────────────\nCaseID 🔑\nCustomerID 🔗\nTransactions 🔗\nAmount · Vendor · City ⬡\nStatus"]
 
     I["📈 INVESTMENT\n─────────────────\nInvestment_Acct 🔑\nCustomerID 🔗\nFirstName · LastName ⬡\nTotal_Investment_Balance Σ\nRisk_Tolerance\nPreferred_Sector"]
 
@@ -132,7 +132,7 @@ flowchart TD
     C -- "1 : N\n(Transactions link)" --> T
     T -- "1 : 1\n(FraudCases link)" --> F
     C -- "1 : N\n(FraudCases link)" --> F
-    C -- "1 : N\n(Investment link)" --> I
+    C -- "1 : N\n(InvestmentAccount link)" --> I
     I -- "1 : N\n(Positions link)\nRollup → Total_Investment_Balance" --> P
 
     style C fill:#164D90,color:#fff,stroke:#0A58CA
@@ -161,14 +161,14 @@ flowchart TD
     | `PhoneNumber` | Long Text | Primary contact number. Used by the `fetch_balance` action to look up the customer record from the outbound call's DNIS. |
     | `Balance` | Currency | Current outstanding debt balance. Disclosed to the customer after authentication and used in the payment negotiation step. |
     | `MaturityDate` | Date | The date the debt matures. Used to communicate urgency during the debt collection call. |
-    | `CashBackBalance` | Currency | Accumulated cashback reward balance. Provided on request via `fetch_balance`. |
+    | `CashbackBalance` | Currency | Accumulated cashback reward balance. Provided on request via `fetch_balance`. |
     | `Email` | Email | Customer email address. Used by `payment_session` to deliver the NovaPay payment URL. |
     | `Address` | Long Text | Registered address. Available for identity verification purposes. |
-    | `RewardsTier` | Single Select | Rewards programme tier: **Basic**, **Standard**, or **Elite**. |
-    | `CreditCard` | Single Select | Card type held by the customer: **Travel Rewards**, **Standard Cashback**, or **Platinum**. |
+    | `RewardsTier` | Single Select | Rewards program tier: **Basic**, **Standard**, or **Elite**. |
+    | `CreditCard` | Single Select | Card type held by the customer: **Travel Rewards Card**, **Standard Cashback**, or **Platinum Card**. |
     | `Transactions` | Link | Linked records in the **Transactions** table. One customer → many transactions. |
     | `FraudCases` | Link | Linked records in the **FraudCases** table. One customer → many fraud cases. |
-    | `Investment` | Link | Linked records in the **Investment** table. One customer → many investment accounts. |
+    | `InvestmentAccount` | Link | Linked records in the **Investment** table. One customer → many investment accounts. |
 
 ---
 
@@ -178,7 +178,7 @@ flowchart TD
 
     | Field | Type | Description |
     | :--- | :--- | :--- |
-    | `TransactionID` | Long Text | **Primary key.** Unique identifier for each transaction. |
+    | `TransactionID` | Autonumber | **Primary key.** Unique identifier for each transaction, generated automatically by Airtable. |
     | `CustomerID` | Link → Customers | **Foreign key.** Links this transaction to the parent customer record. |
     | `FirstName` | Lookup → Customers | Pulled automatically from the linked Customers record. Read-only in this table. |
     | `LastName` | Lookup → Customers | Pulled automatically from the linked Customers record. Read-only in this table. |
@@ -192,13 +192,13 @@ flowchart TD
 
 ???+ info "FraudCases"
 
-    Records logged fraud casess for contested card transactions associated with a customer account. 
+    Records logged fraud cases for contested card transactions associated with a customer account. 
 
     | Field | Type | Description |
     | :--- | :--- | :--- |
     | `CaseID` | Single Line Text | **Primary key.** Unique identifier for each fraud case. |
     | `CustomerID` | Link → Customers | **Foreign key.** Links this fraud case to the parent customer record. |
-    | `TransactionID` | Link → Transactions | **Foreign key.** Links this fraud case to the contested transaction. |
+    | `Transactions` | Link → Transactions | **Foreign key.** Links this fraud case to the contested transaction. |
     | `Amount` | Lookup → Transactions | Pulled automatically from the linked Transaction record. Read-only in this table. |
     | `Vendor` | Lookup → Transactions | Pulled automatically from the linked Transaction record. Read-only in this table. |
     | `City` | Lookup → Transactions | Pulled automatically from the linked Transaction record. Read-only in this table. |
@@ -217,7 +217,7 @@ flowchart TD
     | `FirstName` | Lookup → Customers | Pulled automatically from the linked Customers record. |
     | `LastName` | Lookup → Customers | Pulled automatically from the linked Customers record. |
     | `Total_Investment_Balance` | Rollup | **Computed field.** Aggregates `Position_Value` across all linked Positions records using `SUM(values)`. Updates automatically when any linked position changes. |
-    | `Risk_Tolerance` | Single Select | Investment risk profile: **Low**, **Medium**, or **High**. Used to tailor investment-related conversations. |
+    | `Risk_Tolerance` | Long Text | Investment risk profile, for example `Low`, `Medium` or `High`. Used to tailor investment-related conversations. |
     | `Preferred_Sector` | Single Select | Customer's preferred investment sectors: **Tech**, **Finance**, **Retail**, **Entertainment**  |
     | `Positions` | Link | Linked records in the **Positions** table. One investment account → many positions. |
 
@@ -257,7 +257,7 @@ The following fields are automatically maintained by Airtable — they should ne
 
 ### Airtable API Usage in the Bootcamp
 
-During the Bootocamp, you will create a number of action flows that will enable the interaction with this Airtable base via the REST API. Some examples below:
+During the Bootcamp, you will create a number of action flows that will enable the interaction with this Airtable base via the REST API. Some examples below:
 
 | Action | Table | Operation | Filter / Key |
 | :--- | :--- | :--- | :--- |
@@ -290,7 +290,7 @@ When populating the base for Bootcamp testing, observe the following rules:
 
 ##  Build your Airtable base
 
-Let´s start building your Airtable Base
+Let's start building your Airtable Base
 
 ???+ Webex "Create your free account in Airtable"
 
@@ -328,7 +328,7 @@ Let´s start building your Airtable Base
     Click on the "+" sign besides the "All workspaces"
     
     In the next window, give your Workspace a name. Say "WxCC Bootcamp".
-    Then click on **[+ Create]** and in the next dialogue select **Build an app on your own**. Your are now ready to create your Base. 
+    Then click on **[+ Create]** and in the next dialogue select **Build an app on your own**. You are now ready to create your Base. 
     
 
 ### Create your **Bootcamp Base**
@@ -339,16 +339,16 @@ Let´s start building your Airtable Base
     </figure>
 
 
-Let´s build our base. After the previous step, you land into an empty grid view.
+Let's build our base. After the previous step, you land into an empty grid view.
 
 
-First, give it a name, changing the "Untitled Base" into a meaningful name: "Webex Bank". For that, click in the "Untitle Base" and provide the new name. 
+First, give it a name, changing the "Untitled Base" into a meaningful name: "Webex Bank". For that, click in the "Untitled Base" and provide the new name. 
 
 Next we will need to create four tables for our Webex Bank: **Customers**, **Transactions**, **Investment** and **Positions**. We will proceed the same way for all of them: 
 
 1. Import a csv file with the table template
 2. Rename the table
-2. Change the field types to the appropiate ones (the export to csv and import process converts all field types into simple data types and removes some complex types)
+2. Change the field types to the appropriate ones (the export to csv and import process converts all field types into simple data types and removes some complex types)
 
 ### Create the **Customers** table
 
@@ -428,6 +428,8 @@ Next we will need to create four tables for our Webex Bank: **Customers**, **Tra
     
     We still need to adjust a few fields: 
 
+    - In the **TransactionID** field, click the chevron, select **Edit field** and change the type to *Autonumber*. Click **[Save]**. Airtable now generates the transaction numbers automatically.
+
     - In the **CustomerID** field, click the chevron, select **Edit field** and change the type to *Link to another record*. From the existing tables list, select **Customers** and click **[Save]**.
         - In the next dialogue window, select the fields we want to import from the **Customers** table: **FirstName** and **LastName**. Click **[Add 2 fields]**. This will create two new columns in your table.
     
@@ -437,7 +439,7 @@ Next we will need to create four tables for our Webex Bank: **Customers**, **Tra
     
         To complete the example population, add the transaction to the customer profile: 
 
-        In the **Customers** table, click the `+`symbol in the *Transactions* empty cell of the customer record and add the *TRAN-001* to the customer record. 
+        In the **Customers** table, click the `+`symbol in the *Transactions* empty cell of the customer record and add the first transaction (*TransactionID* **1**) to the customer record. 
         
         If you come back to the **Transactions** table, you will see the CustomerID, the FirstName and the LastName of the customer populated in the transaction record. 
 
@@ -471,7 +473,7 @@ Next we will need to create four tables for our Webex Bank: **Customers**, **Tra
     - In the **CustomerID** field, click the chevron, select **Edit field** and change the type to *Link to another record*. From the existing tables list, select **Customers** and click **[Save]**.
         - In the next dialogue window, click **[Skip]**. We are not importing any field from the Customer table in this one. 
 
-    - In the **TransactionID** field, click the chevron, select **Edit field** and change the type to *Link to another record*. From the existing tables list, select **Transactions** and click **[Save]**.
+    - In the **Transactions** field, click the chevron, select **Edit field** and change the type to *Link to another record*. From the existing tables list, select **Transactions** and click **[Save]**.
         - In the next dialogue window, select the fields we want to import from the **Transactions** table: **Amount**, **Vendor** and **City**. Click **[Add 3 fields]**. This will create three new columns in your table.
     
     This will keep the tables connected and consistent. You will see in your Customers and Transactions tables a new field called **FraudCases**. it will contain links to all the fraud cases associated to the customer and its transactions. 
@@ -493,7 +495,7 @@ Next we will need to create four tables for our Webex Bank: **Customers**, **Tra
 
         Proceed the same in the **Transactions** table. 
         
-        If you come back to the **FraudCases** table, you will see the CustomerID, the TransactionID and the imported Ammount, Vendor and City values populated in the fraud case record. 
+        If you come back to the **FraudCases** table, you will see the CustomerID, the Transactions link and the imported Amount, Vendor and City values populated in the fraud case record. 
 
     Your **FraudCase** table is now ready.
 
@@ -513,7 +515,7 @@ Next we will need to create four tables for our Webex Bank: **Customers**, **Tra
 
          |   Field   | Type       |
         | :----     | :----     |
-        | Risk_Tolerance      | `Single select`  |
+        | Risk_Tolerance      | `Long text`  |
         | Preferred_Sector    | `Single select`  |
 
     3. Click **[Import]**
@@ -526,15 +528,9 @@ Next we will need to create four tables for our Webex Bank: **Customers**, **Tra
         - In the next dialogue window, select the fields we want to import from the **Customers** table: **FirstName** and **LastName**. Click **[Add 2 fields]**. This will create two new columns in your table.
     This will keep both tables connected and consistent. You will see in your Customers table a new field called **Investment** that will contain links to all the investments associated to the customer. 
 
-    - In the **Risk_Tolerance** field, click the chevron to edit the field and then click **+ Add option** to add the following options: 
-            
-                
-        <br><copy>Low</copy>
-        <br><copy>Medium</copy>
-        <br><copy>High</copy>
-            
-        Select *Medium* as the **Default** value and click **[Save]**
-    
+    - In the **Customers** table, rename that new **Investment** field to **InvestmentAccount**: click the chevron besides the field name, select **Edit field**, change the name to <copy>InvestmentAccount</copy> and click **[Save]**. The labs refer to this link field by that name.
+
+
     - In the **Preferred_Sector** field, click the chevron to edit the field and then click **+ Add option** to add the following options: 
             
                 
@@ -581,7 +577,7 @@ Next we will need to create four tables for our Webex Bank: **Customers**, **Tra
         This will keep both tables connected and consistent. You will see in your **Investment** table a new field called **Positions** that contains links to all the investment positions associated to the investment account.
 
 
-    6. In the **Position Value** field, change the field data type to *Formula*. Then, set the **Formula** to: 
+    6. In the **Position_Value** field, change the field data type to *Formula*. Then, set the **Formula** to: 
 
         ```
         {Current_Price} * {Quantity}
@@ -593,7 +589,7 @@ Next we will need to create four tables for our Webex Bank: **Customers**, **Tra
 
     Now you need to come back to your **Investment** table to complete the configuration of the pending field data types. 
 
-    - Edit the **Total_Investment_Balance** field and change the data type to *Rollup*. In the **rollup source** field, select the field **Positions**, and in the **Positions field you want to roll up** option, select the field **Position Value**. 
+    - Edit the **Total_Investment_Balance** field and change the data type to *Rollup*. In the **rollup source** field, select the field **Positions**, and in the **Positions field you want to roll up** option, select the field **Position_Value**. 
     
         - Leave the **Aggregation formula** at the end as `SUM(values)`. This field calculates the total value of all the investment positions of the customer. 
 
@@ -605,16 +601,16 @@ Next we will need to create four tables for our Webex Bank: **Customers**, **Tra
     
         To complete the example population in your Investments and Positions tables, you must link the positions to the investment account: 
 
-        In the **Investment** table, click the `+`symbol in the *Positions* empty cell of the investment record and add the *POS-001* to the investment record. Repeate the process and add *POS-002*. 
+        In the **Investment** table, click the `+`symbol in the *Positions* empty cell of the investment record and add the *POS-001* to the investment record. Repeat the process and add *POS-002*. 
         
         You will see now those two positions linked to the investment record in the **Positions** field and the **Total_Investment_Balance** value updated. 
         
-        In the **Positions** table, you will see the **Investment_Acc** field updated with the investment record linked to every position. 
+        In the **Positions** table, you will see the **Investment_Acct** field updated with the investment record linked to every position. 
 
         
 
 
-Your Airtable Base is now ready for the Bootcamp!!! Let´s now setup the API that will allow you to access your data from your flows.
+Your Airtable Base is now ready for the Bootcamp!!! Let's now setup the API that will allow you to access your data from your flows.
 
 
 
@@ -696,7 +692,7 @@ Tokens](https://airtable.com/developers/web/guides/personal-access-tokens)
     - {{baseId}} -- A unique identifier for your base (e.g. app1234567890abcdef).
 
     - {{tableId}} -- The unique identity of the table. (e.g., tblABCDsGD34DS49J2). The tableId can be replaced by the
-    {{tableName}}. If the table name contains spaces or special characters, it should be **URL-encoded** (e.g., My%20Table). To avoid formatting issues, we recommend you to use {{tableld}}
+    {{tableName}}. If the table name contains spaces or special characters, it should be **URL-encoded** (e.g., My%20Table). To avoid formatting issues, we recommend you to use {{tableId}}
 
     ???+ inline end "API URL components"
         <figure markdown>

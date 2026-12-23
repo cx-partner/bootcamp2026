@@ -28,7 +28,7 @@ In this lab we will focus on the transition from the Webex AI Agent to a fraud s
 
 In order to be able to complete this lab, you must: 
 
-* [x] Have your **Airtable repositories** completed for the *Customer* and *Transactions* data.
+* [x] Have your **Airtable base** ready for this lab.
 * [x] Have completed [Lab 2 - Automating Debt Collection](lab2_debt_ai_agent.md)
 
 --- 
@@ -38,27 +38,27 @@ In order to be able to complete this lab, you must:
 In this lab you will perform the following tasks:
 
 1. Configure Alex to transfer to a fraud specialist with context. 
-2. Setup the call flow to extract context from the AI Agent metadata, escalate to a queue and configure Real-Time Transcription. 
-3. Setup AI Assistant features in Control Hub. 
-4. Confirm your Desktop Layout is setup correctly for AI Assistant. 
-5. Setup an AI Assistant skill for Real-Time Assist. 
+2. Set up the call flow to extract context from the AI Agent metadata, escalate to a queue and configure Real-Time Transcription. 
+3. Set up AI Assistant features in Control Hub. 
+4. Confirm your Desktop Layout is set up correctly for AI Assistant. 
+5. Set up an AI Assistant skill for Real-Time Assist. 
 6. Test the complete scenario 
 
 ---
 
-## Lab 3.1 Configure Alex to transfer to a fraud specialist with context. 
+## Lab 3.1 - Configure Alex to Transfer to a Fraud Specialist with Context
 
-Our AI Agent for debt collection (Alex) can perform multiple tasks (check balance, authentication, check recent transaction, etc), when transferring to a human agent, its essential to make sure the data collected by Alex is not lost during the transfer. We will setup a custom transfer action and pass data in the form of entities into the flow. 
+Our AI Agent for debt collection (Alex) can perform multiple tasks (check balance, authentication, check recent transaction, etc). When transferring to a human agent, it's essential to make sure the data collected by Alex is not lost during the transfer. We will setup a custom transfer action and pass data in the form of entities into the flow. 
 
 ???+ webex "Alex Setup"
     1. From [Control Hub](https://admin.webex.com) navigate to **Contact Center** and under **Quick Links** click on the **Webex AI Agent** link. The Webex AI Agent studio will open in a new window. 
     2. In the **AI Agent Studio**, select your *Finance Debt Collection Agent*. 
-    3. Go to the **Actions** tab, click on **+ Add Actions** and select **Transfer**
+    3. Go to the **Actions** tab, click on **+ Add actions**, then select **Add new** → **Transfer**
     5. Fill in the **General information** of your action
         - **Action name**: <copy>fraud_transfer</copy>
-        - **Action description**: <copy>Action to transfer the call to a fraud specialist when a customer has concerns about a suspicious transaction</copy>
-        <!-- - **Transfer visibility**: You can either enable or disable the **Announce transfer** toggle. -->
-    6. Select the **+New input entity** option, fill out the entity details with this information: 
+        - **Transfer condition**: <copy>Transfer the call to a fraud specialist when a customer has concerns about a suspicious transaction</copy>
+        - **Transfer visibility**: leave the **Announce transfer** toggle enabled (default), so Alex tells the customer that the call is being transferred.
+    6. Under **Information to share**, click **+ Add new entity** and fill out the entity details with this information: 
         
         | Entity Name | Type | Value | Description | Example | Required |
         | :----- | :--- | :--- | :--- | :--- | :--- |
@@ -68,7 +68,7 @@ Our AI Agent for debt collection (Alex) can perform multiple tasks (check balanc
         | <copy>`susp_vendor`</copy>  | `String` | | <copy>`Vendor of the transaction identified as suspicious`</copy> |  |`No` |
         | <copy>`susp_date`</copy>  | `Date` | `mm/dd/YY` | <copy>`Date of the transaction identified as suspicious`</copy> |  |`No` |
     7. Click **Add**.
-    8. Go back to the **Profile** tab and add the following into the **Instructions**: 
+    8. Go to the **Instructions** tab and add the following at the end of the existing instructions: 
     ```
     **Fraud Escalation Logic:**
     If fraud is suspected, pull the recent transactions using the **[fetch_transactions]** actions. Attempt to identify the suspicious transaction before escalating to a Fraud Specialist by using the **[fraud_transfer]** transfer action.
@@ -81,7 +81,7 @@ Our AI Agent for debt collection (Alex) can perform multiple tasks (check balanc
         </figure>
 
 
-## Lab 3.2 Setup Call Flow - AI Agent context, Queue escalation and RTT configuration 
+## Lab 3.2 - Set Up the Call Flow: AI Agent Context, Queue Escalation and RTT Configuration
 
 In Lab 2, the *Escalated* outcome of the **Virtual Agent V2** node was connected to a temporary **Play Message** node. In this section, you will replace that temporary path with a production-ready escalation flow. This involves extracting the contextual data that Alex collected during the conversation, passing it to the human agent via the queue, and enabling Real-Time Transcription so the fraud specialist has a live view of the conversation from the moment it arrives
 
@@ -90,8 +90,8 @@ In Lab 2, the *Escalated* outcome of the **Virtual Agent V2** node was connected
     
     1. Go to **Control Hub** -> **Contact Center** -> **Flows**
     2. Open your flow **AI_Agent_DebtCollection**
-    3. First, we need to create the flow variables that will hold the context from Alex. Click on the **Global Flow Properties** panel (the gear icon in the top-right of the flow editor).
-    4. Under **Custom Flow Variables**, click the option **Create flow variable** and create the following variables:
+    3. First, we need to create the flow variables that will hold the context from Alex. Open the **Global Flow Properties** panel (the gear icon in the toolbar at the bottom of the canvas).
+    4. Under **Variable definition** → **Configuration** → **Flow variables**, click the option **+ Create flow variable** and create the following variables:
 
         | Variable Name | Type | Default Value | Agent Viewable | Desktop Label |
         | :--- | :--- | :--- | :--- | :--- |
@@ -119,15 +119,15 @@ In Lab 2, the *Escalated* outcome of the **Virtual Agent V2** node was connected
             <figure markdown>
             ![Initial - Flow View](./assets/lab3_before_flow.png)
             </figure>
-    2. In the **Activity Settings** panel on the right, scroll down to the **Output Variables** section. You will see the variables that the AI Agent passes back upon escalation, the MetaData variable contains the transfer action details. 
-    3. Delete the temporary **Play Message** node connected to the *Escalated* outlet and connec the **Error Message** node to the **End Flow** node. 
-    4. Drag and drop a **Parse** node onto the canvas and connect it to the *Escalated* path of the VAV2 node.
+    2. In the **Activity Settings** panel on the right, scroll down, below **Decryption settings**, to the **Activity output variables** section. You will see the variables that the AI Agent passes back upon escalation, the MetaData variable contains the transfer action details. 
+    3. Delete the temporary **Play Message** node connected to the *Escalated* outlet and connect the **Error Message** node to the **End Flow** node. 
+    4. Drag and drop a **Parse** node onto the canvas and connect it to the *Escalated* path of the Virtual Agent V2 node.
     5. Click the **Parse** node and rename it <copy>`Parse_Transfer`</copy>. 
     6. In the Description of the node, add the following: <copy>`Collects the transfer type.`</copy>
     6. Configure the Parse Settings: 
-        * Input Variable = DebtCollection_Agent.MetaData
-        * Content Type = JSON
-        * Output Variable = transfer_type
+        * Input Variable = `DebtCollectionAgent.MetaData`
+        * Content Type = `JSON`
+        * Click on **[+ Add parsed variable]** and set the Output Variable = `transfer_type`
         * Path Expression = <copy>`$.escalation_trigger`</copy>
         !!! info "AI Agent MetaData"
             The AI Agent MetaData variable contains the executed actions and collected variables during a session. When the AI Agent escalates the call, the **escalation_trigger** variable in the metadata will match the name of the
@@ -135,32 +135,39 @@ In Lab 2, the *Escalated* outcome of the **Virtual Agent V2** node was connected
     7. Drag and drop a **Case** node in the canvas and connect it to the output of the **Parse** node.
     8. Rename it <copy>`Transfer_Check`</copy> and in the Description of the node, add the following: <copy>`Checks the transfer_type variable to route accordingly`</copy>
     9. Configure the **Case** node settings:
-        * Variable = transfer_type
-        * Case 1 = <copy>`agent_transfer`</copy>
-        * Case 2 = <copy>`fraud_transfer`</copy>
+        * Variable =`transfer_type`
+        * Case 0 = <copy>`agent_transfer`</copy>
+        * Case 1 = <copy>`fraud_transfer`</copy>
         !!! info "Queue Setup"
             In the next steps you will be adding **Queue Contact** nodes to your flow. The queue you select is not critical for this lab, we simply need the call to be routed to an agent that can receive your call.
+
+        !!! info "Shared environment"
+            If you are working in the shared Bootcamp environment, use the Queue assigned to you in your Lab Prework results. You do not need to create another one.
     10. Add a **Queue Contact** node for the standard agent_transfer and rename it <copy>`Generic_Queue`</copy>. 
     11. Connect the **agent_transfer** path from the **Case** node to the **Generic_Queue** node. 
-    12. Click the **Generic_Queue** node and select any Queue in your tenant that routes to the agents you want to use for this lab. 
+    12. Click the **Generic_Queue** node, set the **Channel type** to `Voice` and select any Queue in your tenant that routes to the agents you want to use for this lab. 
     12. Connect the **Generic_Queue** node output to the **End Flow** node. 
     12. Drag and drop a **Parse** node onto the canvas.
     13. Connect the *fraud_transfer* path of the **Case** node to the new **Parse** node. 
     14. Click the **Parse** node and rename it to <copy>`Fraud_Context`</copy> 
     15. Map your custom variables to a JSON path location from the Virtual Agent MetaData, you need to add a new variable and path expression for each one:
         
-        * Input Variable = DebtCollection_Agent.MetaData
-        * Content Type = JSON
-        * Output Variable = ivr_verified
+        * Input Variable = `DebtCollectionAgent.MetaData`
+        * Content Type = `JSON`
+
+        Click on **[+Add parsed variable]** and add the below variables.
+
+        * Output Variable = `ivr_verified`
         * Path Expression = <copy>`$.actions.fraud_transfer[0].input.ivr_verified`</copy>
-        * Output Variable = debt_balance
+        * Output Variable = `debt_balance`
         * Path Expression = <copy>`$.actions.fraud_transfer[0].input.debt_balance`</copy>
-        * Output Variable = susp_transaction
+        * Output Variable = `susp_transaction`
         * Path Expression = <copy>`$.actions.fraud_transfer[0].input.susp_transaction`</copy>
-        * Output Variable = susp_vendor
+        * Output Variable = `susp_vendor`
         * Path Expression = <copy>`$.actions.fraud_transfer[0].input.susp_vendor`</copy>
-        * Output Variable = susp_date
+        * Output Variable = `susp_date`
         * Path Expression = <copy>`$.actions.fraud_transfer[0].input.susp_date`</copy>
+        
         ???+ inline end "Final - Flow View"
             <figure markdown>
             ![Final - Flow View](./assets/lab3_after_flow.png)
@@ -177,7 +184,7 @@ In Lab 2, the *Escalated* outcome of the **Virtual Agent V2** node was connected
 
     16. Add a **Queue Contact** node for the custom **fraud_transfer** and rename it <copy>`Fraud_Queue`</copy>. 
     17. Connect the **Parse** node output to the **Fraud_Queue** node. Connect the **Fraud_Queue** node output to the **End Flow** node.
-    18. Click the **Fraud_Queue** node and select any Queue in your tenant that routes to the agents you want to use for this lab.
+    18. Click the **Fraud_Queue** node, set the **Channel type** to `Voice` and select any Queue in your tenant that routes to the agents you want to use for this lab.
     19. Connect the *Default* path of the **Case** node to the **Generic_Queue** node.
     19. Validate and save the flow, then select the **Publish Flow** option. A window to publish the flow will open up, simply click again on the **Publish Flow** button. 
     ???+ gif "Extract AI Agent Context"
@@ -190,14 +197,14 @@ In Lab 2, the *Escalated* outcome of the **Virtual Agent V2** node was connected
 
 
 ???+ webex "Configure Real-Time Transcription"
-    Real-Time Transcription(RTT) provides a live text feed of the conversation to the agent. This is essential for the fraud specialist, as it allows them to review what was said even if the audio quality is poor or the customer speaks quickly.
-    In order to configure RTT, we will need to both enable the AI Assistant configuration in Control Hub and setup the flow to stream the media to the transcription service. In this section, we will focus on the flow configuration.
+    Real-Time Transcription (RTT) provides a live text feed of the conversation to the agent. This is essential for the fraud specialist, as it allows them to review what was said even if the audio quality is poor or the customer speaks quickly.
+    In order to configure RTT, we will need to both enable the AI Assistant configuration in Control Hub and set up the flow to stream the media to the transcription service. In this section, we will focus on the flow configuration.
 
     1. In your flow, move from the **Main Flow** tab to the **Event Flows** tab. 
     2. Drag and drop the **Start Media Stream** node to the canvas. 
-    3. Connect the **AgentAnswered** event node to the **Start Media Stream** node. 
+    3. Connect the **AgentAccepted** event node (called **AgentAnswered** in earlier versions of Flow Designer) to the **Start Media Stream** node. 
     !!! info "Event Flow Nodes"
-        Flow Designer is releasing an updated UX among other features, these new UX renamed the **AgentAnswered** event to **AgentAccepted**. Use either one of those events to start the media stream required for RTT. 
+        The **AgentAccepted** event was previously named **AgentAnswered**. Use whichever of the two names your version of Flow Designer shows to start the media stream required for RTT. 
     4. Drag and drop an **End Flow** node to the canvas and connect it to the output path of the **Start Media Stream** node.
     5. Validate and save the flow, then select the **Publish Flow** option. A window to publish the flow will open up, simply click again on the **Publish Flow** button. 
     !!! info "RTT Conditional Enablement"
@@ -205,22 +212,25 @@ In Lab 2, the *Escalated* outcome of the **Virtual Agent V2** node was connected
     ???+ gif "Configure RTT in Event Flows"
         <figure markdown>
         ![Set Escalation Context](./assets/lab3_flow_RTT.gif)
-        <figcaption>Real-Time Trancript Flow Configuration</figcaption>
+        <figcaption>Real-Time Transcription Flow Configuration</figcaption>
         </figure>
 
-## Lab 3.3 Control Hub Configuration of Contact Center AI Assistant and Desktop Layout Requirements
+## Lab 3.3 - Control Hub Configuration of Contact Center AI Assistant and Desktop Layout Requirements
  There are several features associated with the Contact Center AI Assistant (AutoCSAT, Summarization, Agent Wellness, Real-Time Transcription, Real-Time Assist and Topic Analytics), and all of these features can easily be enabled from Control Hub. 
- In this lab, we will focus on the **Summarization**, **Real-Time Transcript** and  **Real-Time Assist** configuration. 
+ In this lab, we will focus on the **Summarization**, **Real-Time Transcription** and  **Real-Time Assist** configuration. 
+
+!!! info "Shared environment"
+    If you are working in the shared Bootcamp environment, the **Generated Summaries**, **Real-time transcriptions** and **Real-time Assist** toggles are already set in the tenant. Review them, but **do not change the Apply to all queues toggle**.
 
 ???+ webex "WxCC AI Assistant Configuration"
-    1. Open **Control Hub** and navigate to Contact Center > AI Features. In some tenants the **AI Features** menu card might still show up as **AI Assistant**, the following configuration still applies. 
+    1. Open **Control Hub** and navigate to Contact Center > AI Features.
     2. The options for **Agent Wellbeing** and **AutoCSAT**, are not relevant for this lab. 
     3. Enable the **Generated Summaries**  toggle and select the check box for all of the different summarization types. 
     4. Summarization types are enabled at the global level, for the purpose of this lab, you can either select the **All queues** option or specify the **Individual queue** you will be using in this lab.
 
         ???+ tip "Summarization Scope"
             Selecting **All queues** is the quickest option for a lab environment. In a production deployment, you would typically scope summarization to specific queues to control costs and ensure relevance.
-    5. Enable the Real-Time Transcription and the Real-Time Assist toggles. 
+    5. Enable the **Real-time transcriptions** and the **Real-time Assist** toggles. 
     6. Before we can **Assign AI Assistant skills** to a queue, we need to create the skill in the AI Agent studio. We will cover this topic in lab 3.4. 
     ???+ gif "AI Assistant Configuration in Control Hub"
         <figure markdown>
@@ -228,12 +238,25 @@ In Lab 2, the *Escalated* outcome of the **Virtual Agent V2** node was connected
         <figcaption>Enabling Summarization, RTT, and RTA in Control Hub</figcaption>
         </figure>
 
+!!! info "Shared environment"
+    If you are working in the shared Bootcamp environment, the Desktop Layout is already set in the tenant. **Skip this section** and continue with Lab 3.4.
+
 ???+ webex "Desktop Layout Setup"
-    The AI Assistant is part of the default Desktop layout, however we understand that you might have your own layout that has been previously customized to include other widgets. 
-    We will review the steps to make the necessary changes to a Desktop layout for the AI Assistant and the Real-Time Transcription window to show up on the Agent Desktop. 
-    !!! download "Desktop Layout"
-        If you don't need to update your own Desktop Layout, download a template [HERE](./bcamp_files/Finance_Desktop.json){:download="Finance_Desktop.json"} and ignore the next steps. 
-    
+    The AI Assistant and the Real-Time Transcription window are part of the default Desktop layout. Choose the option that applies to you:
+
+    **Option A: use the default layout (no editing needed)**
+
+    1. In **Control Hub**, go to **Contact Center → Desktop Layouts** and click **Create a desktop layout**.
+    2. Click **Download default desktop layout** and save the JSON file as it is. It already includes the AI Assistant (`ai-assistant`) and the Real-Time Transcription tab (`RT_TRANSCRIPT`).
+    3. Enter a **Name** and **Description**, upload the downloaded file under **JSON File**, select the **Team** of the agent you will use to receive the call, and click **Create**.
+
+    !!! download "Desktop Layout template"
+        Alternatively, you can use the ready-made template [HERE](./bcamp_files/Finance_Desktop.json){:download="Finance_Desktop.json"}. It already includes the AI Assistant and Real-Time Transcription, plus some custom branding. Upload it as described in Option A, step 3.
+
+    **Option B: update your own layout**
+
+    You might have your own layout that was previously customized with other widgets. In that case, make the following changes so that the AI Assistant and the Real-Time Transcription window show up on the Agent Desktop. If your layout already contains both components, skip to step 6.
+
     1. Open your JSON layout file using a text editor (Sublime, Notepad++, etc) or IDE (VS Code, etc). 
     2. Find the area section for each relevant persona (agent, supervisor, agent-supervisor). Inside the area section, locate the advancedHeader array.
     3. Add the AI Assistant component(**"comp": "ai-assistant"**) to the **advancedHeader** section, here's an example: 
@@ -307,11 +330,11 @@ In Lab 2, the *Escalated* outcome of the **Virtual Agent V2** node was connected
                 "visibility": "RT_TRANSCRIPT"
               },
         ```
-    6. Assign the Desktop Layout to the Team of the agent you will be using to receive the call. 
+    6. Save the file. Then, in **Control Hub**, go to **Contact Center → Desktop Layouts**, click **Create a desktop layout**, enter a **Name** and **Description**, upload your edited file under **JSON File**, select the **Team** of the agent you will use to receive the call, and click **Create**. If you update an existing layout instead, replace its JSON file with the edited one and check that the agent's Team is assigned to it.
 
-## Lab 3.4 Setup an AI Assistant skill for Real-Time Assist.
+## Lab 3.4 - Set Up an AI Assistant Skill for Real-Time Assist
 Now that the AI Assistant features are enabled we can proceed with the configuration of Real-Time Assist (RTA). This feature monitors the live transcription of the call and, when specific keywords or intents are detected, it presents the agent with suggestions from a KB or triggers automated actions. 
-During this lab section we will focus on how to effectively setup an AI Assistant Skill, including how to define the prompt and how to setup actions.
+During this lab section we will focus on how to effectively set up an AI Assistant Skill, including how to define the prompt and how to set up actions.
 
 ???+ webex "Configure Knowledge Base for Real-Time Assist"
     Before creating the AI Assistant skill, you need a Knowledge Base that contains the fraud-handling policies and procedures that the skill will reference when providing guidance to the agent.
@@ -320,12 +343,12 @@ During this lab section we will focus on how to effectively setup an AI Assistan
         Download the Knowledge Base file from [HERE](./bcamp_files/Fraud_KB.docx).
 
     1. In the **AI Agent Studio**, click on the **Knowledge** icon in the left navigation panel.
-    2. Click the **+ Create Knowledge base** option on the top right corner. 
-    3. Enter the name <copy>`Fraud_KB`</copy> and a brief description. 
-    2. Click on **Add source** in the top-right and select **Files**
+    2. Click the **[+ Create Knowledge base]** option on the top right corner. 
+    3. Enter the name <copy>`Fraud_KB`</copy> and a brief description. Click on **[Create]**
+    2. Click on **[Add source]** in the top-right and select **Files** (or click on the **[Upload Files]** box)
     3. Drag and drop or use the **Add File** option to upload the `Fraud_KB.docx` document.
     4. Click on **Process Files**
-    5. The system will take some minutes to process the file. Once completed, you can see your KB file under the **Processed files** section in the next window. Meanwhile, click on **Close and keep processing** to return to your Knowledge Base configuration page. 
+    5. The system will take some minutes to process the file. Once completed, you can see your KB file under the **Processed files** section in the next window. Meanwhile, click on **Close** to return to your Knowledge Base configuration page. 
 
         ???+ tip "What to include in a Fraud KB"
             The Knowledge Base should include information such as:
@@ -407,7 +430,7 @@ During this lab section we will focus on how to effectively setup an AI Assistan
         ???+ Important
             This step uses the Airtable API to create a new record in a **FraudCases** table. Before proceeding, ensure you have:
 
-            - A **FraudCases** table created in your Airtable base with the following fields: `CaseID` (Single line text), `Status` (Single Select), `CustomerID` (Link to Customers table), and `TransactionID` (Link to Transactions table).
+            - A **FraudCases** table created in your Airtable base with the following fields: `CaseID` (Single line text), `Status` (Single Select), `CustomerID` (Link to Customers table), and `Transactions` (Link to Transactions table).
             - Your [Airtable API](https://airtable.com/developers/web/api/introduction) base ID handy.
             - Your [Personal Access Token](https://airtable.com/create/tokens) created with write permissions.
 
@@ -439,7 +462,7 @@ During this lab section we will focus on how to effectively setup an AI Assistan
                 "CustomerID": [
                   "$(n2.aiAgent.CustomerID)"
                 ],
-                "TransactionID": [
+                "Transactions": [
                   "$(n2.aiAgent.TransactionID)"
                 ]
               },
@@ -454,7 +477,7 @@ During this lab section we will focus on how to effectively setup an AI Assistan
                 - `$(n2.aiAgent.TransactionID)` → from the **Start** node
 
             ???+ info "Why `typecast: true`?"
-                The `typecast` parameter tells the Airtable API to automatically convert the input values to match the field types in your table. This is particularly important for the `CustomerID` and `TransactionID` fields, which are **Link to another record** fields in Airtable. By passing them as arrays and enabling typecast, Airtable will correctly resolve the record links.
+                The `typecast` parameter tells the Airtable API to automatically convert the input values to match the field types in your table. This is particularly important for the `CustomerID` and `Transactions` fields, which are **Link to another record** fields in Airtable. By passing them as arrays and enabling typecast, Airtable will correctly resolve the record links.
 
         - Click on **[Save]**
 
@@ -496,12 +519,12 @@ During this lab section we will focus on how to effectively setup an AI Assistan
 
 ???+ webex "Configure Real-Time Assist"
     This feature is what makes our WxCC AI Assistant an Agentic AI solution, this is why you will find it very similar to our Webex AI Agents. The configuration is done in the same portal, our AI Agent Studio, and most of the settings are the same. However, the way to write the prompts between an AI Agent and 
-    an AI Assistant is very different. On the AI Agent side you have to ask tell it how to reply to a customer, in the AI Assistant you have to tell it how to guide the agent. This is a key difference to keep in mind as you are building your instructions. Let's start the configuration: 
+    an AI Assistant is very different. On the AI Agent side you have to ask or tell it how to reply to a customer, in the AI Assistant you have to tell it how to guide the agent. This is a key difference to keep in mind as you are building your instructions. Let's start the configuration: 
 
     1. From [Control Hub](https://admin.webex.com) navigate to **[Contact Center]** and under **Quick Links** click on the **Webex AI Agent** link. The Webex AI Agent studio will open in a new window. 
     2. On the left navigation menu, the name of each option shows up when you hover over the icons, select the AI Assistant Skill icon. 
-    3. Click the option **+ Create Skill**. Select the option **Start from scratch** and click **Next**. 
-    4. Enter the **Skill name** <copy>`Counter_Fraud_Assistant`</copy> and enter the following in the **Goal** section: 
+    3. Click the option **Create skill**. Select the option **Start from scratch**. 
+    4. Enter the **Skill name** <copy>`Counter_Fraud_Assistant`</copy> and review the auto-filled **System ID** (it must be unique) and enter the following in the **Goal** section: 
         <copy>`You are an ai assistant working for Webex Financial Group. You will be assisting human agents that are specialized in handling fraud scenarios for our customers. Provide timely recommendations about our fraud prevention and dispute transaction policies.`</copy>
 
         ???+ tip "Best Practices for AI Assistant Instructions"
@@ -544,8 +567,8 @@ During this lab section we will focus on how to effectively setup an AI Assistan
 
     - **User Experience**: Ensure that the language used is empathetic and supportive, as customers may be distressed about potential fraud.
     ```
-    6. Go to the **Knowledge** tab and select the **FraudKB** you created. Click **Save Changes**. 
-    7. Navigate to the **Actions** tab and click on **+ New Action**.
+    6. Go to the **Knowledge** tab and select the **Fraud_KB** you created. Click **Save Changes**. 
+    7. Navigate to the **Actions** tab and click on **Add action**.
     8. Fill in the **General information** of your action
         - **Action name**: <copy>*fetch_transactions*</copy>
         - **Action description**: copy and paste the following description.
@@ -565,7 +588,7 @@ During this lab section we will focus on how to effectively setup an AI Assistan
         - Select the Webex Connect Service `Webex Finance Bootcamp`
         - Select the flow `fetch_transactions`
     12. Click on **Add**
-    13. Select the **+ New Action** option.
+    13. Select the **Add action** option.
     13. Fill in the **General information** of your action
         - **Action name**: <copy>*open_case*</copy>
         - **Action description**: copy and paste the following description.
@@ -576,10 +599,10 @@ During this lab section we will focus on how to effectively setup an AI Assistan
     14. Under **Slot filling** click on **[New input entity]**
     15. In the **Add a new input entity** dialogue window, populate: 
 
-        | Entity Name | Type | Value | Description | Example | Required | Agent Review |
-        | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-        | <copy>`CustomerID`</copy> | `regex` | <copy>`CUST-\d{3}`</copy> | <copy>`CustomerID provided by the customer or agent.`</copy> | <copy>`CUST-020`</copy> |`Yes` | `No`|
-        | <copy>`TransactionID`</copy> | `String` | NA | <copy>`**Do not request this value from the Agent or Customer**. This is the TransactionID received when the [fetch_transactions] actions was executed. Each pending transaction had a unique TransactionID.`</copy> | <copy>`101010`</copy> | `Yes` | `No`|
+        | Entity Name | Type | Value | Description | Example | Display Name | Required | Agent Review |
+        | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+        | <copy>`CustomerID`</copy> | `regex` | <copy>`CUST-\d{3}`</copy> | <copy>`CustomerID provided by the customer or agent.`</copy> | <copy>`CUST-020`</copy> | Customer ID | `Yes` | `No`|
+        | <copy>`TransactionID`</copy> | `String` | NA | <copy>`**Do not request this value from the Agent or Customer**. This is the TransactionID received when the [fetch_transactions] action was executed. Each pending transaction had a unique TransactionID.`</copy> | <copy>`15`</copy> | Transaction ID | `Yes` | `No`|
         ???+ warning "TransactionID Entity Description"
             Pay close attention to the description of the `TransactionID` entity. The instruction **"Do not request this value from the Agent or Customer"** is a guardrail embedded directly into the entity definition. This tells the LLM to extract the TransactionID from the output of the previous `fetch_transactions` action rather than asking the human agent to provide it manually. This reduces friction and prevents errors.
     16. Associate the action flow in the **Webex Connect Flow Builder Fulfillment** section:
@@ -598,15 +621,15 @@ During this lab section we will focus on how to effectively setup an AI Assistan
 
     1. Go back to **Control Hub** > **Contact Center** > **AI Features**.
     2. Click on the **Queue** tab and then click the queue you are using for this lab.
-    3. Scroll down to the Real-Time Assist section. Enable the **Apply Real-time Assist** and select the **Counter_Fraud_Assistant** skill. 
-    4. Click **Save**. 
+    3. Click on **Edit AI Features** in the top-right bar menu. Enable the **Apply Real-time Assist** and select the **Counter_Fraud_Assistant** skill. 
+    4. Click **Next** and then click **Apply changes**. 
 
     ???+ info "Skill-to-Queue Mapping"
         AI Assistant skills are assigned at the **queue level**, not at the agent level. This means any agent who receives a call from the assigned queue will automatically have the RTA skill active during that interaction. If an agent handles calls from multiple queues, different skills can be applied depending on which queue the call originated from.
 
     ???+ gif "Assign Skill to Queue"
         <figure markdown>
-        ![Assign Skill](./assets/lab3_assistant_skill_queue_new.gif)
+        ![Assign Skill](./assets/lab3_assistant_skill_queue_new2.gif)
         <figcaption>Assigning the Counter Fraud Assistant skill to the Fraud Queue</figcaption>
         </figure>
 
@@ -614,11 +637,11 @@ During this lab section we will focus on how to effectively setup an AI Assistan
 
 ### Inbound/Outbound Detection for Faster Testing
 
-During the outbound campaign flow, calls are initiated by the Campaign Manager and can take 2-5 minutes to be generated. To speed up testing during this lab, you will define and inbound entry point to your flow and you will add a simple check at the start of the flow to detect whether the call is outbound (initiated by the campaign) or inbound (you calling the entry point directly from your phone). This allows you to test the AI Agent immediately without waiting for the dialer.
+During the outbound campaign flow, calls are initiated by the Campaign Manager and can take 2-5 minutes to be generated. To speed up testing during this lab, you will define an inbound entry point to your flow and you will add a simple check at the start of the flow to detect whether the call is outbound (initiated by the campaign) or inbound (you calling the entry point directly from your phone). This allows you to test the AI Agent immediately without waiting for the dialer.
 
 The logic is straightforward: if the ANI (the number that initiated the call) matches the campaign outdial number, the call is outbound and we use the DNIS (the customer's number) as the phone number sent to the AI Agent. If it does not match, the call is inbound and we use the ANI (your phone number) instead.
 
-Remember you need to define an Inbound telephony entry point under Channels in Control Hub, assign a DN to the channel and configure your *AI_Agent_DebtCollection* flow as the Routing flow in the Channel.
+Remember you need to define an Inbound telephony entry point under **Contact Center → Entry Points** (**Create an Entry Point**) in Control Hub, assign a DN to the entry point and configure your *AI_Agent_DebtCollection* flow as the Routing flow of the entry point.
 
 <figure markdown style="width: 70%;">
 ![Inbound Test - Entry Point](./assets/lab3_inbound_test1.png)
@@ -627,20 +650,20 @@ Remember you need to define an Inbound telephony entry point under Channels in C
 ???+ webex "Configure Call Direction Detection"
 
     1. In the `AI_Agent_DebtCollection` flow, click on **Global Flow Properties** (gear icon).
-    2. Under **Custom Flow Variables**, click **Create flow variable** and add:
+    2. Under **Variable definition** → **Configuration** → **Flow variables**, click **+ Create flow variable** and add:
 
         | Variable Name | Type | Default Value |
         |---|---|---|
         | `phone_number` | `String` | *(empty)* |
 
-    3. On the canvas, drag a **Condition** node immediately after the `NewPhoneContact` start node.
+    3. On the canvas, drag a **Condition** node immediately after the `NewContact` start node.
 
         >Note the start node might appear as *StartFlow* in your flow.
 
     4. Rename the node to <copy>`Detect_Call_Direction`</copy>.
     5. Configure the condition expression:
 
-        - **Expression**: <copy>`{{NewPhoneContact.ANI=="+XXXXXXXXXXX"}}`</copy>
+        - **Expression**: <copy>`{{NewContact.ANI=="+XXXXXXXXXXX"}}`</copy>
 
         Replace `+XXXXXXXXXXX` with the outdial ANI number configured in your campaign (Lab 1.5). 
         
@@ -649,7 +672,7 @@ Remember you need to define an Inbound telephony entry point under Channels in C
         - Drag a **Set Variable** node onto the canvas and connect it to the **True** output of the Condition node.
         - Rename the node to <copy>`Set_Outbound_Phone`</copy>.
         - **Variable**: select `phone_number`
-        - **Set Value**: `{{NewPhoneContact.DNIS}}`
+        - **Set Value**: `{{NewContact.DNIS}}`
 
 
     7. **False Path (Inbound)**:
@@ -664,7 +687,7 @@ Remember you need to define an Inbound telephony entry point under Channels in C
 
             | Variable | Set Value |
             |---|---|
-            | `phone_number` | `{{NewPhoneContact.ANI}}` |
+            | `phone_number` | `{{NewContact.ANI}}` |
             | `firstName` | `John` |
             | `lastName` | `Doe` |
 
@@ -690,7 +713,7 @@ Remember you need to define an Inbound telephony entry point under Channels in C
 
             - **Method**: `GET`
             - **Endpoint URL**: `https://api.airtable.com/v0/<yourBaseID>/Customers?filterByFormula={PhoneNumber}="{{phone_number}}"`
-            - **Header**: `Authorization` â `Bearer <yourPersonalToken>`
+            - **Header**: `Authorization` → `Bearer <yourPersonalToken>`
 
             You would then use the **Parse** settings within the **HTTP Request** node to map the response values to the `firstName` and `lastName` global variables.
         
@@ -763,7 +786,7 @@ At this point, you have successfully:
 - [x] Assigned the AI Assistant skill to the appropriate queue.
 - [x] Tested the complete end-to-end scenario from AI Agent escalation to human-assisted fraud resolution.
 
-**Congratulations!** You have successfully completed Lab 3 You are now ready to move on to the next section.
+**Congratulations!** You have successfully completed Lab 3. You are now ready to move on to the next section.
 
 
 [Next Lab: Lab 4 - Cross-skill multi-agent orchestration](./lab4_ai_agent_transfer.md){ .md-button .md-button--primary }
