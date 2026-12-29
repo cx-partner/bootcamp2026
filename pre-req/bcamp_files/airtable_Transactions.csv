@@ -1,2 +1,2 @@
-﻿TransactionID,CustomerID,Amount,Vendor,City,Date
+TransactionID,CustomerID,Amount,Vendor,City,Date
 1,,530,Acme Tech,New York,2/25/26

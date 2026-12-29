@@ -641,7 +641,7 @@
 <h2 id="introduction-to-data-repositories-airtable">Introduction to Data Repositories: Airtable<a class="headerlink" href="#introduction-to-data-repositories-airtable" title="Permanent link">¶</a></h2>
 <p><a href="https://airtable.com/">Airtable</a> is a cloud-based platform that blends the intuitive interface of a spreadsheet with the advanced capabilities of a relational database. It allows users to create <strong>Bases</strong>—highly customizable databases—to organize, manage, and collaborate on complex data sets. For our purposes, Airtable provides a robust <strong>REST API</strong> that enables the AI Agent to programmatically access and manipulate data in real-time.</p>
 <p>During this bootcamp, you will implement a financial service use case for <strong>Webex Bank</strong>. Airtable serves as our centralized <em>"Headless Database"</em>, providing the backend logic required to power the AI Agent’s decision-making. </p>
-<p>Rather than just manual data entry, you will leverage the <strong>Airtable API</strong> to transform static records into dynamic conversational triggers. This allows your AI Agent to perform sophisticated logic—such as verifying a caller's identity or fetching a 7-day transaction history—effectively bridging the gap between AI orchestration and external data repositories.</p>
+<p>Rather than just manual data entry, you will leverage the <strong>Airtable API</strong> to transform static records into dynamic conversational triggers. This allows your AI Agent to perform sophisticated logic—such as verifying a caller's identity or fetching recent transaction history—effectively bridging the gap between AI orchestration and external data repositories.</p>
 <p>Each Airtable base includes interactive, auto-generated API documentation tailored to its specific structure. For the scope of these labs:</p>
 <ul>
 <li>Authentication: Access is secured via <strong>Personal Access Tokens</strong> (PAT).</li>
@@ -887,12 +887,12 @@
 <td style="text-align: left;"><strong>Foreign key.</strong> Links this transaction to the parent customer record.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>FirstName</code></td>
+<td style="text-align: left;"><code>FirstName (from CustomerID)</code></td>
 <td style="text-align: left;">Lookup → Customers</td>
 <td style="text-align: left;">Pulled automatically from the linked Customers record. Read-only in this table.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>LastName</code></td>
+<td style="text-align: left;"><code>LastName (from CustomerID)</code></td>
 <td style="text-align: left;">Lookup → Customers</td>
 <td style="text-align: left;">Pulled automatically from the linked Customers record. Read-only in this table.</td>
 </tr>
@@ -919,7 +919,7 @@
 <tr>
 <td style="text-align: left;"><code>FraudCases</code></td>
 <td style="text-align: left;">Link</td>
-<td style="text-align: left;">Linked records in the <strong>FraudCases</strong> table. One transaction → one fraud cases.</td>
+<td style="text-align: left;">Linked records in the <strong>FraudCases</strong> table. One transaction → many fraud cases.</td>
 </tr>
 </tbody>
 </table>
@@ -953,17 +953,17 @@
 <td style="text-align: left;"><strong>Foreign key.</strong> Links this fraud case to the contested transaction.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>Amount</code></td>
+<td style="text-align: left;"><code>Amount (from Transactions)</code></td>
 <td style="text-align: left;">Lookup → Transactions</td>
 <td style="text-align: left;">Pulled automatically from the linked Transaction record. Read-only in this table.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>Vendor</code></td>
+<td style="text-align: left;"><code>Vendor (from Transactions)</code></td>
 <td style="text-align: left;">Lookup → Transactions</td>
 <td style="text-align: left;">Pulled automatically from the linked Transaction record. Read-only in this table.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>City</code></td>
+<td style="text-align: left;"><code>City (from Transactions)</code></td>
 <td style="text-align: left;">Lookup → Transactions</td>
 <td style="text-align: left;">Pulled automatically from the linked Transaction record. Read-only in this table.</td>
 </tr>
@@ -999,12 +999,12 @@
 <td style="text-align: left;"><strong>Foreign key.</strong> Links this account to the parent customer record.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>FirstName</code></td>
+<td style="text-align: left;"><code>FirstName (from CustomerID)</code></td>
 <td style="text-align: left;">Lookup → Customers</td>
 <td style="text-align: left;">Pulled automatically from the linked Customers record.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>LastName</code></td>
+<td style="text-align: left;"><code>LastName (from CustomerID)</code></td>
 <td style="text-align: left;">Lookup → Customers</td>
 <td style="text-align: left;">Pulled automatically from the linked Customers record.</td>
 </tr>
@@ -1084,7 +1084,7 @@
 </details>
 <hr>
 <h3 id="computed-derived-fields-summary">Computed &amp; Derived Fields Summary<a class="headerlink" href="#computed-derived-fields-summary" title="Permanent link">¶</a></h3>
-<p>The following fields are automatically maintained by Airtable — they should never be manually edited:</p>
+<p>The following fields are automatically maintained by Airtable — they should never be manually edited. Lookup fields get their names from Airtable when you add them while creating the link (<code>&lt;field&gt; (from &lt;link field&gt;)</code>); the labs do not use them.</p>
 <table>
 <thead>
 <tr>
@@ -1097,25 +1097,25 @@
 <tbody>
 <tr>
 <td style="text-align: left;">Transactions</td>
-<td style="text-align: left;"><code>FirstName</code></td>
+<td style="text-align: left;"><code>FirstName (from CustomerID)</code></td>
 <td style="text-align: left;">Lookup</td>
 <td style="text-align: left;">Pulled from linked <code>Customers.FirstName</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Transactions</td>
-<td style="text-align: left;"><code>LastName</code></td>
+<td style="text-align: left;"><code>LastName (from CustomerID)</code></td>
 <td style="text-align: left;">Lookup</td>
 <td style="text-align: left;">Pulled from linked <code>Customers.LastName</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Investment</td>
-<td style="text-align: left;"><code>FirstName</code></td>
+<td style="text-align: left;"><code>FirstName (from CustomerID)</code></td>
 <td style="text-align: left;">Lookup</td>
 <td style="text-align: left;">Pulled from linked <code>Customers.FirstName</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Investment</td>
-<td style="text-align: left;"><code>LastName</code></td>
+<td style="text-align: left;"><code>LastName (from CustomerID)</code></td>
 <td style="text-align: left;">Lookup</td>
 <td style="text-align: left;">Pulled from linked <code>Customers.LastName</code></td>
 </tr>
@@ -1180,7 +1180,13 @@ Personal Access Tokens are created at <a href="https://airtable.com/create/token
 <li>
 <p><strong>Customers table</strong>: Every customer record must have a valid <code>PhoneNumber</code> (the number you will call from the Contact Center) and a working <code>Email</code> (where the Contact Center can send information to the customer). All other fields can use realistic but fake data.</p>
 <ul>
-<li><strong>PIN field</strong>: Set a 4-digit PIN for each test customer. This value is used to authenticate users before any query or any operation on their account can be done.</li>
+<li><strong>PhoneNumber format</strong>: enter digits only, including the country code, with no <code>+</code>, spaces, dashes or parentheses (for example <code>971501234567</code>). The flows remove the <code>+</code> and non-numeric characters from the incoming number and look it up with an exact match, so the value stored in Airtable must have the same format. Use the same number in the contact list you upload to Campaign Manager in Lab 1.</li>
+<li>
+<p><strong>MaturityDate field</strong>: make sure the date is <strong>in the future</strong>. The AI Agent tells the customer the debt is nearing maturity, so a past date would make the call inconsistent.</p>
+</li>
+<li>
+<p><strong>PIN field</strong>: Set a 4-digit PIN for each test customer. This value is used to authenticate users before any query or any operation on their account can be done.</p>
+</li>
 </ul>
 </li>
 <li>
@@ -1234,7 +1240,7 @@ Then click on <strong>[+ Create]</strong> and in the next dialogue select <stron
 </details>
 <p>Let's build our base. After the previous step, you land into an empty grid view.</p>
 <p>First, give it a name, changing the "Untitled Base" into a meaningful name: "Webex Bank". For that, click in the "Untitled Base" and provide the new name. </p>
-<p>Next we will need to create four tables for our Webex Bank: <strong>Customers</strong>, <strong>Transactions</strong>, <strong>Investment</strong> and <strong>Positions</strong>. We will proceed the same way for all of them: </p>
+<p>Next we will need to create five tables for our Webex Bank: <strong>Customers</strong>, <strong>Transactions</strong>, <strong>FraudCases</strong>, <strong>Investment</strong> and <strong>Positions</strong>. We will proceed the same way for all of them: </p>
 <ol>
 <li>Import a csv file with the table template</li>
 <li>Rename the table</li>
@@ -1617,7 +1623,7 @@ on "Create token".</li>
 <p>Give your token a name: "Webex Bank PAT".</p>
 </li>
 <li>
-<p>Define the Scope for your token. You will need to select <strong>data.records:read</strong> and <strong>data.records:write</strong>, as we will need R/W access to the data.</p>
+<p>Define the Scope for your token. You will need to select <strong>data.records:read</strong> and <strong>data.records:write</strong>, as we will need R/W access to the data. Also add <strong>schema.bases:read</strong>, which is needed later by the field name checker (add <strong>schema.bases:write</strong> only if you want the checker to rename fields automatically).</p>
 </li>
 <li>
 <p>Click <strong>+ Add a base</strong> and select your workspace to enable API access to your database.</p>
@@ -1841,13 +1847,13 @@ on "Create token".</li>
 <a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="../assets/Airtable%20Token%20scope.png" data-title="Update token" data-desc-position="top"><img alt="Update token" src="../assets/Airtable%20Token%20scope.png"></a>
 </figure> <p></p>
 </details>
-<p>At this stage you have already created your PAT and saved it. In order to make sure we can access the metadata API, you need to add a new scope to your token: </p>
+<p>At this stage you have already created your PAT and saved it. In order to make sure we can access the metadata API, verify that your token has the schema scopes below. If you did not add them when you created the token, add them now: </p>
 <ol>
 <li>Go to <a href="https://airtable.com/create/tokens">airtable.com/create/tokens</a></li>
 <li>Click on your token</li>
 <li>Click on <strong>+ Add a scope</strong> and add:<ul>
-<li><code>schema:bases:read</code> — required to inspect field names</li>
-<li><code>schema:bases:write</code> — required only if you want to auto-fix field names</li>
+<li><code>schema.bases:read</code> — required to inspect field names</li>
+<li><code>schema.bases:write</code> — required only if you want to auto-fix field names</li>
 </ul>
 </li>
 <li>
@@ -2125,7 +2131,7 @@ on "Create token".</li>
 <tbody>
 <tr>
 <td>Scopes</td>
-<td><code>schema:bases:read</code> must be listed</td>
+<td><code>schema.bases:read</code> must be listed</td>
 </tr>
 <tr>
 <td>Access</td>
@@ -2134,7 +2140,7 @@ on "Create token".</li>
 </tbody>
 </table>
 <blockquote>
-<p><strong>Note:</strong> The Metadata API (<code>/v0/meta/bases/...</code>) requires <code>schema:bases:read</code> specifically. A token that works on the regular data API (<code>/v0/{baseId}/{tableName}</code>) — for example one tested in Postman — will still fail on the Metadata API if this scope is missing.</p>
+<p><strong>Note:</strong> The Metadata API (<code>/v0/meta/bases/...</code>) requires <code>schema.bases:read</code> specifically. A token that works on the regular data API (<code>/v0/{baseId}/{tableName}</code>) — for example one tested in Postman — will still fail on the Metadata API if this scope is missing.</p>
 </blockquote>
 <hr>
 <h4 id="environment-variable-not-set">Environment variable not set<a class="headerlink" href="#environment-variable-not-set" title="Permanent link">¶</a></h4>

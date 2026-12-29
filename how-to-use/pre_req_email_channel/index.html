@@ -642,6 +642,10 @@
 <p>For the purposes of this Bootcamp, we are using Email to trigger proactive customer engagements. Although SMS or WhatsApp are more ubiquitous for 'near-instant' communication, the email channel was chosen to minimize configuration complexity. We will proceed with this setup, acknowledging that the response time may be less immediate than in a production-grade SMS environment.</p>
 <p>Partners with SMS-enabled tenants may choose to utilize that channel at their discretion. In such cases, the email nodes within the flows should be replaced with their equivalent SMS counterparts to maintain the same logic.</p>
 <p>Should you not have an email channel enabled in your tenant, or prefer to setup a new one for the Bootcamp, this guide provides the necessary steps to configuring an Email Asset using Gmail as the provider. For a comprehensive overview of the configuration process, please refer to the <a href="https://help.webexconnect.io/docs/wxcc-email-asset-creation">Product Guide</a>. </p>
+<details class="note" open="open">
+<summary>Webex Connect data center</summary>
+<p>The Webex Connect URLs in this guide use the <strong>US</strong> data center (<code>us.webexconnect.io</code>, <code>mail-us.imiconnect.io</code>). If your tenant is in another data center (EU, UK, ANZ, CA...), use the host name of your own Webex Connect portal instead: copy it from the URL of your Webex Connect portal and from the <strong>Call Back URL</strong> and <strong>Forwarding Address</strong> fields of the email asset page.</p>
+</details>
 <p>The implementation consists of the following steps: </p>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled="" checked=""><span class="task-list-indicator"></span></label> <strong>Gmail Account Readiness</strong>: Ensure a dedicated Gmail account is available for testing.</li>
