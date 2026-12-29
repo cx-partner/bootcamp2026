@@ -40,6 +40,7 @@ extra:
   generator: false
   repo: "https://github.com/cx-partner/bootcamp2026"
   site_event: test
+  get_started_url: pre_req_wxcc/
 extra_css:
   - stylesheets/extra.css
 extra_javascript:
