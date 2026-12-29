@@ -58,7 +58,7 @@ To ensure a smooth experience during the bootcamp, the following must be pre-con
     A digital channel must be enabled to allow the AI Agent to send payment links. Recommended: Email channel via Webex Connect
 
 2. Airtable Base (Customer Data Repository)
-    You must configure an Airtable Base that will act as the Customer Debt Database, including the Customers, Transactions and Investment tables, among others. 
+    You must configure an Airtable Base that will act as the Customer Debt Database, made of five tables: Customers, Transactions, FraudCases, Investment and Positions. 
 
     This database will be used by AI Agents for customer authentication, debt retrieval, transaction validation and investment advisory scenarios
 

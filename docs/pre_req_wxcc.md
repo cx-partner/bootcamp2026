@@ -42,10 +42,10 @@ Labs 2, 3 and 4 are built around **Webex AI Agent** (Autonomous) and **Webex AI 
 To verify availability:
 
 - **AI Agent Studio**: accessible from Control Hub → Contact Center → Quick Links → **Webex AI Agent**. If the link is absent or access is denied, the AI Agent SKU is not provisioned.
-- **AI Assistant**: accessible from Control Hub → Contact Center → Desktop Experience → AI Assistant settings. If the configuration panel is not available, the AI Assistant SKU is not provisioned.
+- **AI Assistant**: accessible from Control Hub → Contact Center → **AI Features**. Lab 3 uses the **Generated Summaries**, **Real-time transcriptions** and **Real-time Assist** options on that page. If the page or those options are not available, the AI Assistant SKU is not provisioned.
 
     ???+ Note
-        In some tenants you might see the old **AI Assistant** option replaced by the new **AI Features**
+        In some tenants this option may still appear under the older name **AI Assistant**.
 
 ???+ tip "How AI SKUs are provisioned on Partner Lab Tenants"
     For existing Webex Contact Center Partners, the legacy Gold Tenant has been replaced by an **NFR Demo/Lab** tenant. The NFR Demo/Lab is provided at a 100% discount and includes the following items: 
@@ -116,7 +116,7 @@ Lab 1 requires the **Webex Campaign Management** add-on module to be enabled in 
     The Webex Campaign Management module has now been enabled for your WxCC org.
 
     You can access it at the following URL:
-    https://<OrgName>.wxcc.webexcampaign.us/nextgen
+    https://campaignmanager.wxcc-<your-DC>.cisco.com/nextgen/login?orgId=<your-org-id>
 
     Org ID:   <your-org-id>
     Org Name: <your-org-name>
@@ -126,7 +126,7 @@ Lab 1 requires the **Webex Campaign Management** add-on module to be enabled in 
 
 For partners attending the Bootcamp that do not have the Native Campaign Manager feature enabled, we have requested the provisioning of the feature in their Gold Tenant. We provided the email of one of the attendees registered for the Bootcamp. To verify availability, check whether you received the activation email above, and confirm you can log in to the Campaign Manager portal. If you cannot access Campaign Manager from the provided URL contact us following the instructions above. 
 
-> NOTE: If you don't find the activation email in your Inbox, check the spam or junk folder. The email sender should be *Kamalakar Bayya*
+> NOTE: If you don't find the activation email in your Inbox, check the spam or junk folder. The email is sent by a Cisco administrator
 
 > NOTE: There is no cross launch link from Control Hub to the Campaign Manager portal when the feature is activated via feature-flag.
 
@@ -150,9 +150,11 @@ The following sections cover the baseline configuration that must be completed i
 ???+ warning "Naming convention recommendation"
     If attendees will be **sharing common resources** in the Gold Tenant, it is strongly recommended to define a naming convention for all per-attendee items (Teams, Entry Points, Flows, etc.) to avoid conflicts and confusion.
 
-    Suggested convention: **prefix every item with the attendee's initials.**
+    Suggested convention: **prefix every item with a prefix that identifies the attendee**, for example the attendee's initials. Use the same prefix at the beginning of the name of everything you create in the labs (AI Agents, Knowledge Bases, Webex Connect services and flows, Queues, Entry Points...).
 
     *Example for John Doe:* `JD_Bootcamp_Team`, `JD_Bootcamp_Voice_EP`, etc.
+
+    Use only letters, numbers and underscores in the prefix: Knowledge Base names do **not** accept hyphens.
 
     Working as a team on shared resources is also acceptable if preferred.
 
@@ -167,6 +169,7 @@ Every Bootcamp attendee must have access to the platform with the correct admini
     - **Contact Center license**: assign the user an **Administrator** entitlement. This is set under the user's **Licenses** section in the **Summary** tab of their Control Hub profile.
     - **Control Hub administrator role**: enable **Full Admin** under Administrator roles in the user profile.
     - **Webex Connect administrator role**: enable at least **Full Access** with **Decryption Access** for every attendee under the **Teammates** page in the Webex Connect portal.
+    - **Customer Administrator account (Lab 4)**: Lab 4 registers an Agentic App in the [Webex Developer Portal](https://developer.webex.com) and provisions it in Control Hub (**Agentic Apps**). This must be done with a **Customer Administrator** account of your organization. A Partner administrator account does not have access to the Agentic Apps configuration. Make sure the attendee can sign in to the Developer Portal with that same account.
 
         ???+ tip
             Decryption access is required for attendees to use the flow debugger and decrypt session logs in the AI Agent Studio — both of which are essential for troubleshooting during the labs.
@@ -181,7 +184,12 @@ The following entities must be configured in Control Hub before the Bootcamp:
 
     A calling **Location** must exist in Control Hub for the Bootcamp. Without a location, phone numbers cannot be mapped to Entry Points. A single site shared by all attendees is sufficient.
 
+    ???+ note
+        The *Bootcamp Site* can be your tenant's default site (the labs refer to it as `Site-1`) or a new site created for the Bootcamp. If you create a new one, use it wherever the labs refer to `Site-1`.
+
     **2 — Attendee Teams**
+
+    You can **pre-create** the Team for each attendee now, or skip this step and **create it as part of Lab 1** (Lab 1.1 - Configure a Team). If you pre-create it, use that Team in Lab 1 instead of creating a new one. Whichever you choose, the agent user in the next section needs a Team assigned before the labs that use agent logins.
 
     Create **one Team per attendee**. Each attendee uses an agent profile assigned to their own Team, so that call routing does not conflict with other attendees who may be using the same tenant.
 
@@ -193,9 +201,12 @@ The following entities must be configured in Control Hub before the Bootcamp:
 
 ???+ webex "Configure Telephony"
 
-    A **DN (Directory Number)** assigned for outbound calls to the Contact Center will be required for the Bootcamp.
+    The Bootcamp requires the following phone numbers (DNs) to be available in your tenant:
 
-    - One DN per attendee must be available and mapped to their Voice Entry Point.
+    - **One outdial DN per tenant**: used as the caller ID (Outdial ANI) of the outbound campaign calls in Lab 1.
+    - **One inbound DN per attendee**: used by the inbound entry point that lets each attendee test the flow without waiting for the campaign (Lab 3).
+
+    The mapping of these numbers (Outdial ANI and Entry Points) is done in the labs; you only need to have the numbers available.
     - Attendees will use their **own mobile device** to simulate the customer and receive outbound calls from the Contact Center during the labs.
 
     ???+ warning
@@ -215,7 +226,7 @@ Every attendee requires an agent user role configured in Control Hub with the co
     - **User Profile**: assign a **Premium Agent** user profile.
     - **Contact Center slider**: enabled.
     - **Site**: assign the *Bootcamp Site*.
-    - **Teams**: assign the attendee's own Team (one Team per attendee).
+    - **Teams**: assign the attendee's own Team (one Team per attendee). If you did not pre-create it, create the Team in Lab 1.1 and assign it to the agent then.
     - **Desktop profile**: assign an Agent profile.
     - **Multimedia profile**: assign `Default_Multimedia_Profile` (or equivalent).
 

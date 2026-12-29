@@ -8,6 +8,9 @@ Partners with SMS-enabled tenants may choose to utilize that channel at their di
 
 Should you not have an email channel enabled in your tenant, or prefer to setup a new one for the Bootcamp, this guide provides the necessary steps to configuring an Email Asset using Gmail as the provider. For a comprehensive overview of the configuration process, please refer to the [Product Guide](https://help.webexconnect.io/docs/wxcc-email-asset-creation). 
 
+???+ note "Webex Connect data center"
+    The Webex Connect URLs in this guide use the **US** data center (`us.webexconnect.io`, `mail-us.imiconnect.io`). If your tenant is in another data center (EU, UK, ANZ, CA...), use the host name of your own Webex Connect portal instead: copy it from the URL of your Webex Connect portal and from the **Call Back URL** and **Forwarding Address** fields of the email asset page.
+
 The implementation consists of the following steps: 
 
 * [x] **Gmail Account Readiness**: Ensure a dedicated Gmail account is available for testing.

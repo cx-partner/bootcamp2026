@@ -37,7 +37,7 @@ Usage
 4. Run in FIX mode to automatically rename dirty fields:
       python check_airtable_fields.py --fix
 
-   Requires a personal access token with the `schema:bases:write` scope.
+   Requires a personal access token with the `schema.bases:write` scope.
 
 API docs
 ────────
@@ -201,7 +201,7 @@ def run(fix: bool = False):
                     print(f"       {ANSI_GREEN}✔ Renamed successfully{ANSI_RESET}")
                 else:
                     failed_fields += 1
-                    print(f"       {ANSI_RED}✘ Rename FAILED – check token scope (schema:bases:write){ANSI_RESET}")
+                    print(f"       {ANSI_RED}✘ Rename FAILED – check token scope (schema.bases:write){ANSI_RESET}")
 
         if table_dirty == 0:
             print(f"    {ANSI_GREEN}All fields look clean.{ANSI_RESET}")
@@ -249,7 +249,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--fix",
         action="store_true",
-        help="Automatically rename dirty fields (requires schema:bases:write scope).",
+        help="Automatically rename dirty fields (requires schema.bases:write scope).",
     )
     args = parser.parse_args()
     run(fix=args.fix)

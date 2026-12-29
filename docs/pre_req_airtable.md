@@ -6,7 +6,7 @@
 
 During this bootcamp, you will implement a financial service use case for **Webex Bank**. Airtable serves as our centralized *"Headless Database"*, providing the backend logic required to power the AI Agent’s decision-making. 
 
-Rather than just manual data entry, you will leverage the **Airtable API** to transform static records into dynamic conversational triggers. This allows your AI Agent to perform sophisticated logic—such as verifying a caller's identity or fetching a 7-day transaction history—effectively bridging the gap between AI orchestration and external data repositories.
+Rather than just manual data entry, you will leverage the **Airtable API** to transform static records into dynamic conversational triggers. This allows your AI Agent to perform sophisticated logic—such as verifying a caller's identity or fetching recent transaction history—effectively bridging the gap between AI orchestration and external data repositories.
 
 Each Airtable base includes interactive, auto-generated API documentation tailored to its specific structure. For the scope of these labs:
 
@@ -180,13 +180,13 @@ flowchart TD
     | :--- | :--- | :--- |
     | `TransactionID` | Autonumber | **Primary key.** Unique identifier for each transaction, generated automatically by Airtable. |
     | `CustomerID` | Link → Customers | **Foreign key.** Links this transaction to the parent customer record. |
-    | `FirstName` | Lookup → Customers | Pulled automatically from the linked Customers record. Read-only in this table. |
-    | `LastName` | Lookup → Customers | Pulled automatically from the linked Customers record. Read-only in this table. |
+    | `FirstName (from CustomerID)` | Lookup → Customers | Pulled automatically from the linked Customers record. Read-only in this table. |
+    | `LastName (from CustomerID)` | Lookup → Customers | Pulled automatically from the linked Customers record. Read-only in this table. |
     | `Amount` | Currency | Transaction amount. |
     | `Vendor` | Single Line Text | Merchant or vendor name (e.g. `Amazon`, `Shell`, `Tesco`). |
     | `City` | Single Line Text | City where the transaction occurred. |
     | `Date` | Date | Date of the transaction. |
-    | `FraudCases` | Link | Linked records in the **FraudCases** table. One transaction → one fraud cases. |
+    | `FraudCases` | Link | Linked records in the **FraudCases** table. One transaction → many fraud cases. |
 
 ---
 
@@ -199,9 +199,9 @@ flowchart TD
     | `CaseID` | Single Line Text | **Primary key.** Unique identifier for each fraud case. |
     | `CustomerID` | Link → Customers | **Foreign key.** Links this fraud case to the parent customer record. |
     | `Transactions` | Link → Transactions | **Foreign key.** Links this fraud case to the contested transaction. |
-    | `Amount` | Lookup → Transactions | Pulled automatically from the linked Transaction record. Read-only in this table. |
-    | `Vendor` | Lookup → Transactions | Pulled automatically from the linked Transaction record. Read-only in this table. |
-    | `City` | Lookup → Transactions | Pulled automatically from the linked Transaction record. Read-only in this table. |
+    | `Amount (from Transactions)` | Lookup → Transactions | Pulled automatically from the linked Transaction record. Read-only in this table. |
+    | `Vendor (from Transactions)` | Lookup → Transactions | Pulled automatically from the linked Transaction record. Read-only in this table. |
+    | `City (from Transactions)` | Lookup → Transactions | Pulled automatically from the linked Transaction record. Read-only in this table. |
     | `Status` | Single Select | Case status: **New**, **To do**, **In Progress** or **Done**.|
 
 ---
@@ -214,8 +214,8 @@ flowchart TD
     | :--- | :--- | :--- |
     | `Investment_Acct` | Long Text | **Primary key.** Unique investment account identifier. |
     | `CustomerID` | Link → Customers | **Foreign key.** Links this account to the parent customer record. |
-    | `FirstName` | Lookup → Customers | Pulled automatically from the linked Customers record. |
-    | `LastName` | Lookup → Customers | Pulled automatically from the linked Customers record. |
+    | `FirstName (from CustomerID)` | Lookup → Customers | Pulled automatically from the linked Customers record. |
+    | `LastName (from CustomerID)` | Lookup → Customers | Pulled automatically from the linked Customers record. |
     | `Total_Investment_Balance` | Rollup | **Computed field.** Aggregates `Position_Value` across all linked Positions records using `SUM(values)`. Updates automatically when any linked position changes. |
     | `Risk_Tolerance` | Long Text | Investment risk profile, for example `Low`, `Medium` or `High`. Used to tailor investment-related conversations. |
     | `Preferred_Sector` | Single Select | Customer's preferred investment sectors: **Tech**, **Finance**, **Retail**, **Entertainment**  |
@@ -241,14 +241,14 @@ flowchart TD
 
 ### Computed & Derived Fields Summary
 
-The following fields are automatically maintained by Airtable — they should never be manually edited:
+The following fields are automatically maintained by Airtable — they should never be manually edited. Lookup fields get their names from Airtable when you add them while creating the link (`<field> (from <link field>)`); the labs do not use them.
 
 | Table | Field | Type | Derivation |
 | :--- | :--- | :--- | :--- |
-| Transactions | `FirstName` | Lookup | Pulled from linked `Customers.FirstName` |
-| Transactions | `LastName` | Lookup | Pulled from linked `Customers.LastName` |
-| Investment | `FirstName` | Lookup | Pulled from linked `Customers.FirstName` |
-| Investment | `LastName` | Lookup | Pulled from linked `Customers.LastName` |
+| Transactions | `FirstName (from CustomerID)` | Lookup | Pulled from linked `Customers.FirstName` |
+| Transactions | `LastName (from CustomerID)` | Lookup | Pulled from linked `Customers.LastName` |
+| Investment | `FirstName (from CustomerID)` | Lookup | Pulled from linked `Customers.FirstName` |
+| Investment | `LastName (from CustomerID)` | Lookup | Pulled from linked `Customers.LastName` |
 | Investment | `Total_Investment_Balance` | Rollup | `SUM(Positions.Position_Value)` |
 | Positions | `Position_Value` | Formula | `{Current_Price} × {Quantity}` |
 
@@ -279,6 +279,9 @@ During the Bootcamp, you will create a number of action flows that will enable t
 When populating the base for Bootcamp testing, observe the following rules:
 
 - **Customers table**: Every customer record must have a valid `PhoneNumber` (the number you will call from the Contact Center) and a working `Email` (where the Contact Center can send information to the customer). All other fields can use realistic but fake data.
+
+    - **PhoneNumber format**: enter digits only, including the country code, with no `+`, spaces, dashes or parentheses (for example `971501234567`). The flows remove the `+` and non-numeric characters from the incoming number and look it up with an exact match, so the value stored in Airtable must have the same format. Use the same number in the contact list you upload to Campaign Manager in Lab 1.
+    - **MaturityDate field**: make sure the date is **in the future**. The AI Agent tells the customer the debt is nearing maturity, so a past date would make the call inconsistent.
 
     - **PIN field**: Set a 4-digit PIN for each test customer. This value is used to authenticate users before any query or any operation on their account can be done.
 
@@ -344,7 +347,7 @@ Let's build our base. After the previous step, you land into an empty grid view.
 
 First, give it a name, changing the "Untitled Base" into a meaningful name: "Webex Bank". For that, click in the "Untitled Base" and provide the new name. 
 
-Next we will need to create four tables for our Webex Bank: **Customers**, **Transactions**, **Investment** and **Positions**. We will proceed the same way for all of them: 
+Next we will need to create five tables for our Webex Bank: **Customers**, **Transactions**, **FraudCases**, **Investment** and **Positions**. We will proceed the same way for all of them: 
 
 1. Import a csv file with the table template
 2. Rename the table
@@ -636,7 +639,7 @@ Tokens](https://airtable.com/developers/web/guides/personal-access-tokens)
 
     2. Give your token a name: "Webex Bank PAT".
 
-    3. Define the Scope for your token. You will need to select **data.records:read** and **data.records:write**, as we will need R/W access to the data.
+    3. Define the Scope for your token. You will need to select **data.records:read** and **data.records:write**, as we will need R/W access to the data. Also add **schema.bases:read**, which is needed later by the field name checker (add **schema.bases:write** only if you want the checker to rename fields automatically).
 
     4. Click **+ Add a base** and select your workspace to enable API access to your database.
 
@@ -812,13 +815,13 @@ The script has two modes:
             </figure> 
 
 
-        At this stage you have already created your PAT and saved it. In order to make sure we can access the metadata API, you need to add a new scope to your token: 
+        At this stage you have already created your PAT and saved it. In order to make sure we can access the metadata API, verify that your token has the schema scopes below. If you did not add them when you created the token, add them now: 
 
         1. Go to [airtable.com/create/tokens](https://airtable.com/create/tokens)
         2. Click on your token
         4. Click on **+ Add a scope** and add:
-            - `schema:bases:read` — required to inspect field names
-            - `schema:bases:write` — required only if you want to auto-fix field names
+            - `schema.bases:read` — required to inspect field names
+            - `schema.bases:write` — required only if you want to auto-fix field names
         5. Click **[Save changes]**
 
             > ⚠️ **Important:** Both scopes and base access must be configured. A token that is missing either will be rejected with a `403` error, even if the token itself is valid. See the [Troubleshooting](#troubleshooting) section for details.
@@ -1125,10 +1128,10 @@ This is the most common error. It means the token reached Airtable but was rejec
 
 | Check | What to look for |
 |---|---|
-| Scopes | `schema:bases:read` must be listed |
+| Scopes | `schema.bases:read` must be listed |
 | Access | Your base ID must be explicitly added |
 
-> **Note:** The Metadata API (`/v0/meta/bases/...`) requires `schema:bases:read` specifically. A token that works on the regular data API (`/v0/{baseId}/{tableName}`) — for example one tested in Postman — will still fail on the Metadata API if this scope is missing.
+> **Note:** The Metadata API (`/v0/meta/bases/...`) requires `schema.bases:read` specifically. A token that works on the regular data API (`/v0/{baseId}/{tableName}`) — for example one tested in Postman — will still fail on the Metadata API if this scope is missing.
 
 ---
 
